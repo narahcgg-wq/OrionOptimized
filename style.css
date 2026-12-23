@@ -24,7 +24,7 @@ html {
 body {
   background: var(--black);
   color: var(--cream);
-  font-family: "Manrope", sans-serif;
+  font-family: "Manrope", Arial, sans-serif;
   overflow-x: hidden;
 }
 
@@ -39,7 +39,7 @@ button {
 
 .section {
   width: min(1250px, 88%);
-  margin: auto;
+  margin-inline: auto;
 }
 
 section[id] {
@@ -63,9 +63,9 @@ section[id] {
   gap: 25px;
   border: 1px solid rgba(242, 232, 216, .15);
   border-radius: 13px;
-  background: rgba(19, 16, 16, .76);
-  backdrop-filter: blur(24px);
+  background: rgba(19, 16, 16, .88);
   -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
   box-shadow: 0 12px 45px rgba(0, 0, 0, .35);
 }
 
@@ -74,6 +74,7 @@ section[id] {
   align-items: center;
   gap: 11px;
   flex-shrink: 0;
+  white-space: nowrap;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 1.2px;
@@ -88,10 +89,13 @@ section[id] {
   height: 36px;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   border-radius: 7px;
   background: var(--red);
   color: white;
-  font: 800 25px "Barlow Condensed", sans-serif;
+  font-family: "Barlow Condensed", Impact, sans-serif;
+  font-size: 25px;
+  font-weight: 800;
 }
 
 .nav-links {
@@ -105,7 +109,8 @@ section[id] {
   color: #aaa19a;
   font-size: 11px;
   font-weight: 700;
-  transition: color .2s;
+  white-space: nowrap;
+  transition: color .2s ease;
 }
 
 .nav-links a:hover,
@@ -130,7 +135,7 @@ section[id] {
   font-size: 10px;
   font-weight: 800;
   white-space: nowrap;
-  transition: background .2s;
+  transition: background .2s ease;
 }
 
 .nav-download:hover {
@@ -187,7 +192,7 @@ section[id] {
 
 h1,
 h2 {
-  font-family: "Barlow Condensed", sans-serif;
+  font-family: "Barlow Condensed", Impact, sans-serif;
   font-weight: 700;
   line-height: .91;
   letter-spacing: -1px;
@@ -202,6 +207,7 @@ h2 span {
   display: inline-block;
   width: 7px;
   height: 7px;
+  flex-shrink: 0;
   background: var(--red-light);
   border-radius: 50%;
   box-shadow: 0 0 12px rgba(211, 75, 69, .4);
@@ -219,7 +225,7 @@ h2 span {
   border-radius: 5px;
   font-size: 10px;
   font-weight: 800;
-  transition: transform .2s, background .2s;
+  transition: transform .2s ease, background .2s ease;
 }
 
 .button:hover:not(:disabled) {
@@ -303,10 +309,11 @@ h2 span {
   background: var(--red);
 }
 
-/* PRODUCT VISUAL */
+/* PRODUCT PREVIEW */
 
 .product-visual {
   position: relative;
+  min-width: 0;
   padding: 25px;
   border: 1px solid var(--line);
   border-radius: 11px;
@@ -323,6 +330,7 @@ h2 span {
   left: 30%;
   background: rgba(184, 50, 50, .13);
   filter: blur(100px);
+  pointer-events: none;
 }
 
 .visual-heading,
@@ -330,6 +338,7 @@ h2 span {
   position: relative;
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   color: #80766f;
   font-size: 8px;
 }
@@ -375,7 +384,9 @@ h2 span {
   background: var(--red);
   border-radius: 4px;
   color: white;
-  font: 800 15px "Barlow Condensed";
+  font-family: "Barlow Condensed", Impact, sans-serif;
+  font-size: 15px;
+  font-weight: 800;
 }
 
 .window-dots {
@@ -393,7 +404,7 @@ h2 span {
 .app-body {
   min-height: 255px;
   display: grid;
-  grid-template-columns: 110px 1fr;
+  grid-template-columns: 110px minmax(0, 1fr);
 }
 
 .app-sidebar {
@@ -417,6 +428,7 @@ h2 span {
 }
 
 .app-content {
+  min-width: 0;
   padding: 28px 22px;
 }
 
@@ -454,10 +466,13 @@ h2 span {
   height: 39px;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   background: var(--red);
   border-radius: 6px;
   color: white;
-  font: 800 27px "Barlow Condensed";
+  font-family: "Barlow Condensed", Impact, sans-serif;
+  font-size: 27px;
+  font-weight: 800;
 }
 
 .app-preview-panel strong,
@@ -563,7 +578,7 @@ h2 span {
 .feature-item {
   min-height: 135px;
   display: grid;
-  grid-template-columns: 45px 60px 1fr auto;
+  grid-template-columns: 45px 60px minmax(0, 1fr) auto;
   align-items: center;
   gap: 23px;
   border-bottom: 1px solid var(--line);
@@ -736,7 +751,9 @@ h2 span {
   border-radius: 15px;
   background: var(--red);
   color: white;
-  font: 800 72px "Barlow Condensed";
+  font-family: "Barlow Condensed", Impact, sans-serif;
+  font-size: 72px;
+  font-weight: 800;
 }
 
 .download-main h2 {
@@ -869,15 +886,17 @@ h2 span {
 }
 
 .final-cta p {
-  margin: 20px auto 28px;
   max-width: 450px;
+  margin: 20px auto 28px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.9;
 }
 
 .footer {
+  width: 88%;
   min-height: 95px;
+  margin-inline: auto;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -895,7 +914,7 @@ h2 span {
   color: var(--cream);
 }
 
-/* RESPONSIVE */
+/* TABLET */
 
 @media (max-width: 900px) {
   .hero {
@@ -911,7 +930,7 @@ h2 span {
   .product-visual {
     max-width: 650px;
     width: 100%;
-    margin: auto;
+    margin-inline: auto;
   }
 
   .section-heading,
@@ -925,6 +944,8 @@ h2 span {
     gap: 40px;
   }
 }
+
+/* MOBILE */
 
 @media (max-width: 650px) {
   .section {
@@ -969,6 +990,7 @@ h2 span {
     background: rgba(15, 13, 13, .97);
     border: 1px solid var(--line);
     border-radius: 10px;
+    -webkit-backdrop-filter: blur(22px);
     backdrop-filter: blur(22px);
   }
 
@@ -1007,7 +1029,7 @@ h2 span {
   }
 
   .app-body {
-    grid-template-columns: 82px 1fr;
+    grid-template-columns: 82px minmax(0, 1fr);
   }
 
   .app-sidebar {
@@ -1036,7 +1058,7 @@ h2 span {
   }
 
   .feature-item {
-    grid-template-columns: 25px 42px 1fr;
+    grid-template-columns: 25px 42px minmax(0, 1fr);
     gap: 12px;
     padding: 24px 0;
   }
@@ -1120,10 +1142,13 @@ h2 span {
   }
 
   .footer {
+    width: 90%;
     padding: 25px 0;
     flex-wrap: wrap;
   }
 }
+
+/* ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -1134,5 +1159,6 @@ h2 span {
   *::before,
   *::after {
     transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
   }
 }
