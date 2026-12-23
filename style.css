@@ -572,3 +572,30 @@ body{
 @media(prefers-reduced-motion:reduce){
   .feature,.header .nav-link,.button{transition-duration:.01ms!important}
 }
+
+
+/* Supabase-powered launch signup */
+.launch-form{display:grid;gap:10px;margin-top:24px;max-width:540px}
+.launch-form>label:first-child{font:500 10px/1.4 "DM Mono",monospace;letter-spacing:1.4px;color:#c8bcb1}
+.launch-form-row{display:flex;gap:10px;align-items:stretch}
+.launch-form input{
+  flex:1;min-width:0;min-height:52px;padding:0 16px;
+  color:var(--cream);background:rgba(255,255,255,.045);
+  border:1px solid rgba(242,232,216,.2);border-radius:2px;
+  font:500 14px "DM Sans",sans-serif;outline:none;
+  transition:border-color .2s ease,background .2s ease,box-shadow .2s ease;
+}
+.launch-form input::placeholder{color:#81776f}
+.launch-form input:focus{border-color:rgba(211,75,69,.8);background:rgba(255,255,255,.065);box-shadow:0 0 0 3px rgba(184,50,53,.12)}
+.launch-form button{white-space:nowrap;cursor:pointer}
+.launch-form button:disabled{opacity:.58;cursor:wait}
+.launch-status{min-height:20px;margin:0;color:#c8bcb1;font-size:12px;line-height:1.6}
+.launch-status.is-success{color:#a8d5b1}
+.launch-status.is-error{color:#e58c87}
+.waitlist-trap{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.release-download{margin-top:12px}
+.release-download[hidden]{display:none!important}
+@media(max-width:520px){
+  .launch-form-row{flex-direction:column}
+  .launch-form-row .button{width:100%}
+}
