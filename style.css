@@ -46,10 +46,52 @@ button {
     color: inherit;
 }
 
+button,
+summary {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--red-light);
+    outline-offset: 4px;
+}
+
+img {
+    max-width: 100%;
+}
+
 ::selection {
     background: var(--red);
     color: white;
 }
+
+/* LOGO IMAGE FIX
+   Preserve the original image dimensions and transparency.
+   Do not crop, stretch, outline, or decorate supplied logo files. */
+
+.brand img,
+.footer-brand img,
+.hero-logo img,
+.demo-brand img,
+.performance-art img,
+.download-content > img,
+.closing-symbol img {
+    display: block;
+    object-fit: contain;
+    object-position: center;
+    max-width: 100%;
+    border: 0 !important;
+    outline: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    filter: none !important;
+    transform: none;
+}
+
+/* GRAIN */
 
 .grain {
     position: fixed;
@@ -82,6 +124,8 @@ button {
     box-shadow: 0 0 12px rgba(211, 75, 69, 0.7);
 }
 
+/* HEADER */
+
 .site-header {
     height: 86px;
     padding: 0 8%;
@@ -91,6 +135,7 @@ button {
     border-bottom: 1px solid var(--line);
     background: rgba(9, 9, 9, 0.9);
     backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     position: sticky;
     top: 0;
     z-index: 100;
@@ -106,17 +151,10 @@ button {
     letter-spacing: 2px;
 }
 
-.brand img,
-.footer-brand img {
+.brand img {
     width: 37px;
     height: 37px;
-    object-fit: contain;
-    display: block;
-    background: transparent;
-    border: 0;
-    outline: 0;
-    border-radius: 0;
-    box-shadow: none;
+    flex: 0 0 37px;
 }
 
 .brand-dot {
@@ -316,16 +354,9 @@ button {
 }
 
 .hero-logo img {
-    display: block;
     width: 100%;
     height: auto;
     object-fit: contain;
-    background: transparent;
-    border: none;
-    outline: none;
-    border-radius: 0;
-    box-shadow: none;
-    filter: none;
 }
 
 .hero-orbit {
@@ -333,6 +364,7 @@ button {
     border: 1px solid rgba(211, 75, 69, 0.18);
     border-radius: 50%;
     transform: rotate(-25deg);
+    pointer-events: none;
 }
 
 .orbit-one {
@@ -622,10 +654,7 @@ button {
 .demo-brand img {
     width: 23px;
     height: 23px;
-    object-fit: contain;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
+    flex: 0 0 23px;
 }
 
 .demo-brand b {
@@ -891,17 +920,14 @@ button {
 .performance-art img {
     width: 190px;
     height: 190px;
-    object-fit: contain;
     z-index: 2;
-    border: none;
-    background: transparent;
-    box-shadow: none;
 }
 
 .performance-circle {
     position: absolute;
     border: 1px solid rgba(211,75,69,0.3);
     border-radius: 50%;
+    pointer-events: none;
 }
 
 .circle-outer {
@@ -985,16 +1011,8 @@ button {
 }
 
 .download-content > img {
-    display: block;
     width: 100%;
     height: auto;
-    object-fit: contain;
-    border: none;
-    outline: none;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    filter: none;
 }
 
 .download-content h2 {
@@ -1100,12 +1118,6 @@ button {
 .closing-symbol img {
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    display: block;
-    background: transparent;
-    border: 0;
-    outline: 0;
-    box-shadow: none;
 }
 
 .closing-section h2 {
@@ -1164,17 +1176,24 @@ button {
     transform: translateY(0);
 }
 
+/* If JavaScript is unavailable, keep content visible. */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
         scroll-behavior: auto !important;
         animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+    }
+
+    .js .reveal {
+        opacity: 1;
+        transform: none;
     }
 }
 
-/* RESPONSIVE */
+/* RESPONSIVE: TABLET */
 
 @media (max-width: 1000px) {
     .section {
@@ -1203,6 +1222,8 @@ button {
         gap: 35px;
     }
 }
+
+/* RESPONSIVE: MOBILE */
 
 @media (max-width: 760px) {
     html {
@@ -1460,6 +1481,8 @@ button {
     }
 }
 
+/* RESPONSIVE: SMALL PHONES */
+
 @media (max-width: 390px) {
     .header-cta {
         font-size: 10px;
@@ -1487,5 +1510,34 @@ button {
 
     .demo-stat strong {
         font-size: 13px;
+    }
+}
+
+/* EXTRA SAFETY */
+
+@media (max-width: 480px) {
+    .hero-bottom {
+        gap: 12px;
+        font-size: 7px;
+    }
+
+    .floating-label {
+        font-size: 8px;
+        padding: 9px 10px;
+    }
+
+    .hero-logo {
+        max-width: 100%;
+    }
+
+    .performance-art img {
+        width: 150px;
+        height: 150px;
+    }
+
+    .download-topline,
+    .download-bottomline {
+        flex-wrap: wrap;
+        line-height: 1.7;
     }
 }
