@@ -141,6 +141,106 @@
     // or pointer-following highlight. Active state is handled by section observation.
   }
 
+  function initializeSupabaseIntegration() {
+    const form = byId("launch-waitlist");
+    const status = byId("launch-status");
+    const submit = byId("launch-submit");
+    const emailInput = byId("launch-email");
+    if (!form || !status || !submit || !emailInput) return;
+
+    const setStatus = (message, kind = "") => {
+      status.textContent = message;
+      status.classList.toggle("is-success", kind === "success");
+      status.classList.toggle("is-error", kind === "error");
+    };
+
+    const sdk = window.supabase;
+    if (!sdk || typeof sdk.createClient !== "function") {
+      setStatus("Launch notifications are temporarily unavailable. Please try again later.", "error");
+      return;
+    }
+
+    const client = sdk.createClient(
+      "https://zszsaleqfpfrzyxngebs.supabase.co",
+      "sb_publishable_M7Os52Oi8PVdwgv4Z6222Q_DegBkbUt"
+    );
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const trap = form.querySelector('input[name="website"]');
+      if (trap && trap.value.trim()) return;
+
+      const email = emailInput.value.trim().toLowerCase();
+      if (!emailInput.checkValidity() || !email) {
+        emailInput.reportValidity();
+        return;
+      }
+
+      submit.disabled = true;
+      submit.textContent = "Joining...";
+      setStatus("Adding you to the launch list…");
+
+      try {
+        const { error } = await client
+          .from("waitlist_subscribers")
+          .insert({ email, source: "website" });
+
+        if (error && error.code === "23505") {
+          setStatus("You're already on the launch list. We'll be in touch.", "success");
+          form.reset();
+          return;
+        }
+        if (error) throw error;
+
+        form.reset();
+        setStatus("You're on the list. We'll email you when Orion is ready.", "success");
+      } catch (_error) {
+        setStatus("Couldn't save that just now. Please try again in a moment.", "error");
+      } finally {
+        submit.disabled = false;
+        submit.innerHTML = 'Notify me <span>↗</span>';
+      }
+    });
+
+    const loadLatestRelease = async () => {
+      try {
+        const { data, error } = await client
+          .from("app_releases")
+          .select("version,title,release_notes,download_url,published_at")
+          .eq("is_published", true)
+          .order("published_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (error || !data) return;
+
+        const version = byId("release-version");
+        const description = byId("release-description");
+        const download = byId("release-download");
+        if (version) version.textContent = "LATEST VERSION — " + data.version;
+        if (description) {
+          description.textContent = data.title || "The latest Orion release is ready.";
+          if (data.release_notes) description.textContent += " " + data.release_notes;
+        }
+        if (download && typeof data.download_url === "string") {
+          try {
+            const url = new URL(data.download_url);
+            if (url.protocol === "https:") {
+              download.href = url.href;
+              download.hidden = false;
+            }
+          } catch (_error) {
+            // Ignore invalid release links; never render an untrusted URL.
+          }
+        }
+      } catch (_error) {
+        // Keep the development fallback copy visible if the release lookup fails.
+      }
+    };
+
+    loadLatestRelease();
+  }
+
   function initializeFaq() {
     const items = document.querySelectorAll(".faq details");
     items.forEach((item) => {
@@ -174,6 +274,7 @@
     initializeObservers();
     initializeSpotlightsAndTilt();
     initializeFaq();
+    initializeSupabaseIntegration();
     document.querySelectorAll("[data-view]").forEach((button) => {
       button.addEventListener("click", () => setDemoView(button.dataset.view));
     });
