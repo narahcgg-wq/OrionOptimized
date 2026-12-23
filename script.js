@@ -91,18 +91,18 @@
 
     if (reducedMotion || !("IntersectionObserver" in window)) {
       revealItems.forEach((item) => item.classList.add("visible"));
-      return;
+    } else {
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+      revealItems.forEach((item) => revealObserver.observe(item));
     }
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("visible");
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
-    revealItems.forEach((item) => revealObserver.observe(item));
 
-    if (sections.length) {
+    if (sections.length && "IntersectionObserver" in window) {
       const sectionObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
@@ -137,48 +137,8 @@
   }
 
   function initializeLiquidGlassNav() {
-    const header = document.querySelector(".header");
-    const nav = document.querySelector(".header .nav");
-    if (!header || !nav) return;
-
-    const activeLink = () => nav.querySelector(".nav-link.active") || nav.querySelector(".nav-link");
-    const moveLens = (link) => {
-      if (!link || window.innerWidth <= 720) {
-        nav.style.setProperty("--lens-opacity", "0");
-        nav.style.setProperty("--active-opacity", "0");
-        return;
-      }
-      const navRect = nav.getBoundingClientRect();
-      const linkRect = link.getBoundingClientRect();
-      nav.style.setProperty("--lens-x", (linkRect.left - navRect.left - 13) + "px");
-      nav.style.setProperty("--lens-width", (linkRect.width + 26) + "px");
-      nav.style.setProperty("--lens-opacity", "1");
-      nav.style.setProperty("--active-x", (linkRect.left - navRect.left) + "px");
-      nav.style.setProperty("--active-width", linkRect.width + "px");
-      nav.style.setProperty("--active-opacity", "1");
-    };
-    nav.querySelectorAll(".nav-link").forEach((link) => {
-      link.addEventListener("pointerenter", () => moveLens(link));
-      link.addEventListener("focus", () => moveLens(link));
-      link.addEventListener("click", () => {
-        nav.querySelectorAll(".nav-link").forEach((item) => item.classList.toggle("active", item === link));
-        moveLens(link);
-      });
-    });
-    const activeObserver = new MutationObserver(() => moveLens(activeLink()));
-    nav.querySelectorAll(".nav-link").forEach((link) => activeObserver.observe(link, { attributes:true, attributeFilter:["class"] }));
-    nav.addEventListener("pointerleave", () => moveLens(activeLink()));
-    header.addEventListener("pointermove", (event) => {
-      const rect = header.getBoundingClientRect();
-      header.style.setProperty("--glass-x", (event.clientX - rect.left) + "px");
-      header.style.setProperty("--glass-y", (event.clientY - rect.top) + "px");
-    }, { passive: true });
-    header.addEventListener("pointerleave", () => {
-      header.style.setProperty("--glass-x", "50%");
-      header.style.setProperty("--glass-y", "0%");
-    });
-    window.addEventListener("resize", () => moveLens(activeLink()), { passive: true });
-    moveLens(activeLink());
+    // The navigation is intentionally static: no sliding lens, underline tracker,
+    // or pointer-following highlight. Active state is handled by section observation.
   }
 
   function initializeFaq() {
