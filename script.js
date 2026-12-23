@@ -208,7 +208,7 @@
           .from("app_releases")
           .select("version,title,release_notes,download_url,published_at")
           .eq("is_published", true)
-          .order("published_at", { ascending: false })
+          .order("published_at", { ascending: false, nullsFirst: false })
           .limit(1)
           .maybeSingle();
 
@@ -217,6 +217,8 @@
         const version = byId("release-version");
         const description = byId("release-description");
         const download = byId("release-download");
+        const releaseState = byId("release-state");
+        if (releaseState) releaseState.innerHTML = "<i></i> RELEASE AVAILABLE";
         if (version) version.textContent = "LATEST VERSION — " + data.version;
         if (description) {
           description.textContent = data.title || "The latest Orion release is ready.";
