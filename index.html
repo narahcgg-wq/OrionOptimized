@@ -10,8 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=10">
-  <script src="./script.js?v=10" defer></script>
+  <link rel="stylesheet" href="./style.css?v=11">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" defer></script>
+  <script src="./script.js?v=11" defer></script>
 </head>
 <body>
   <svg class="glass-defs" aria-hidden="true" focusable="false" width="0" height="0">
@@ -158,12 +159,21 @@
         <div class="download-main">
           <img src="./assets/orion-icon.png" alt="ORION OPTIMIZED application icon">
           <div><p class="eyebrow">THE NEXT STEP</p><h2>YOUR PC.<br><span>YOUR ORION.</span></h2>
-            <p>Orion Optimized is currently in development. The installer will be announced when a release is ready.</p>
-            <button class="button button-disabled" type="button" disabled>Download coming soon <span>↗</span></button>
-            <small class="download-note">NO INSTALLER AVAILABLE YET</small>
+            <p id="release-description">Orion Optimized is currently in development. Join the launch list and we'll let you know when the first release is ready.</p>
+            <form class="launch-form" id="launch-waitlist" novalidate>
+              <label for="launch-email">GET LAUNCH UPDATES</label>
+              <div class="launch-form-row">
+                <input id="launch-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="Your email address" required>
+                <button class="button button-red" id="launch-submit" type="submit">Notify me <span>↗</span></button>
+              </div>
+              <label class="waitlist-trap" aria-hidden="true">Leave this field empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+              <p class="launch-status" id="launch-status" role="status" aria-live="polite"></p>
+              <small class="download-note">ONE EMAIL WHEN ORION LAUNCHES. NO SPAM.</small>
+            </form>
+            <a class="button button-red release-download" id="release-download" href="#" target="_blank" rel="noopener noreferrer" hidden>Download latest release <span>↗</span></a>
           </div>
         </div>
-        <div class="download-bottom"><span>VERSION — NOT ANNOUNCED</span><span>WINDOWS REQUIREMENTS — TBD</span></div>
+        <div class="download-bottom"><span id="release-version">VERSION — NOT ANNOUNCED</span><span>WINDOWS REQUIREMENTS — TBD</span></div>
       </div>
     </section>
 
