@@ -1,53 +1,87 @@
 
+"use strict";
+
 const menuToggle = document.querySelector(".menu-toggle");
 const navLinks = document.querySelector(".nav-links");
 const navItems = document.querySelectorAll(".nav-links a");
 
+function closeMenu() {
+  if (!menuToggle || !navLinks) return;
+
+  navLinks.classList.remove("open");
+  menuToggle.setAttribute("aria-expanded", "false");
+  menuToggle.setAttribute("aria-label", "Open navigation");
+}
+
 if (menuToggle && navLinks) {
   menuToggle.addEventListener("click", () => {
-    const open = navLinks.classList.toggle("open");
+    const isOpen = navLinks.classList.toggle("open");
 
-    menuToggle.setAttribute("aria-expanded", String(open));
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
     menuToggle.setAttribute(
       "aria-label",
-      open ? "Close navigation" : "Open navigation"
+      isOpen ? "Close navigation" : "Open navigation"
     );
   });
 
   navItems.forEach((link) => {
-    link.addEventListener("click", () => {
-      navLinks.classList.remove("open");
-      menuToggle.setAttribute("aria-expanded", "false");
-    });
+    link.addEventListener("click", closeMenu);
   });
 
   document.addEventListener("click", (event) => {
     if (!event.target.closest(".navbar")) {
-      navLinks.classList.remove("open");
-      menuToggle.setAttribute("aria-expanded", "false");
+      closeMenu();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 650) {
+      closeMenu();
     }
   });
 }
 
-// Highlight the navigation item for the section currently in view.
-const sections = document.querySelectorAll("main section[id]");
+/* Active navigation section */
 
-const observer = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        navItems.forEach((link) => {
-          link.classList.toggle(
-            "active",
-            link.getAttribute("href") === `#${entry.target.id}`
-          );
-        });
-      }
-    });
-  },
-  {
-    rootMargin: "-30% 0px -60% 0px"
-  }
+const sections = document.querySelectorAll(
+  "main section[id]"
 );
 
-sections.forEach((section) => observer.observe(section));
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+
+        const sectionId = entry.target.id;
+
+        navItems.forEach((link) => {
+          const isActive =
+            link.getAttribute("href") === `#${sectionId}`;
+
+          link.classList.toggle("active", isActive);
+        });
+      });
+    },
+    {
+      rootMargin: "-25% 0px -65% 0px",
+      threshold: 0
+    }
+  );
+
+  sections.forEach((section) => {
+    observer.observe(section);
+  });
+}
+
+/* FAQ: keep the plus symbol in sync with the open state */
+
+document.querySelectorAll(".faq-item").forEach((item) => {
+  item.addEventListener("toggle", () => {
+    const symbol = item.querySelector("summary span");
+
+    if (symbol) {
+      symbol.textContent = item.open ? "−" : "+";
+    }
+  });
+});
