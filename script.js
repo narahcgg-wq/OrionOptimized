@@ -141,9 +141,11 @@
     const nav = document.querySelector(".header .nav");
     if (!header || !nav) return;
 
+    const activeLink = () => nav.querySelector(".nav-link.active") || nav.querySelector(".nav-link");
     const moveLens = (link) => {
       if (!link || window.innerWidth <= 720) {
         nav.style.setProperty("--lens-opacity", "0");
+        nav.style.setProperty("--active-opacity", "0");
         return;
       }
       const navRect = nav.getBoundingClientRect();
@@ -151,8 +153,10 @@
       nav.style.setProperty("--lens-x", (linkRect.left - navRect.left - 13) + "px");
       nav.style.setProperty("--lens-width", (linkRect.width + 26) + "px");
       nav.style.setProperty("--lens-opacity", "1");
+      nav.style.setProperty("--active-x", (linkRect.left - navRect.left) + "px");
+      nav.style.setProperty("--active-width", linkRect.width + "px");
+      nav.style.setProperty("--active-opacity", "1");
     };
-    const activeLink = () => nav.querySelector(".nav-link.active") || nav.querySelector(".nav-link");
     nav.querySelectorAll(".nav-link").forEach((link) => {
       link.addEventListener("pointerenter", () => moveLens(link));
       link.addEventListener("focus", () => moveLens(link));
@@ -161,6 +165,8 @@
         moveLens(link);
       });
     });
+    const activeObserver = new MutationObserver(() => moveLens(activeLink()));
+    nav.querySelectorAll(".nav-link").forEach((link) => activeObserver.observe(link, { attributes:true, attributeFilter:["class"] }));
     nav.addEventListener("pointerleave", () => moveLens(activeLink()));
     header.addEventListener("pointermove", (event) => {
       const rect = header.getBoundingClientRect();
