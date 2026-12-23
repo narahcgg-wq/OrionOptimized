@@ -10,19 +10,26 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css">
-  <script src="./script.js" defer></script>
+  <link rel="stylesheet" href="./style.css?v=9">
+  <script src="./script.js?v=9" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="page-loader" aria-hidden="true">
+    <div class="loader-mark"><img src="./assets/orion-symbol.png" alt=""></div>
+    <div class="loader-word">ORION<span>.</span></div>
+    <div class="loader-track"><i></i></div>
+    <p>INITIALIZING EXPERIENCE</p>
+  </div>
   <header class="header">
     <a class="brand" href="#home" aria-label="Orion Optimized home">
       <img src="./assets/orion-symbol.png" alt="" width="38" height="38">
       <span>ORION<span class="red">.</span></span>
     </a>
-    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
+    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-navigation">
       <span></span><span></span>
     </button>
-    <nav class="nav" aria-label="Main navigation">
+    <nav class="nav" id="primary-navigation" aria-label="Main navigation">
       <a class="nav-link active" href="#home">Home</a>
       <a class="nav-link" href="#features">Features</a>
       <a class="nav-link" href="#performance">Performance</a>
@@ -31,10 +38,10 @@
     <a class="nav-cta" href="#download">Download <span>↗</span></a>
   </header>
 
-  <main>
+  <main id="main-content">
     <section class="hero section" id="home">
       <div class="hero-copy">
-        <p class="eyebrow"><i></i> WINDOWS CONTROL, REIMAGINED</p>
+        <p class="eyebrow hero-eyebrow"><i></i> WINDOWS CONTROL, REIMAGINED</p>
         <h1>YOUR PC.<br><span>YOUR RULES.</span></h1>
         <p class="hero-lede">Less clutter. More control. A sharper way to manage your Windows experience.</p>
         <div class="hero-actions">
