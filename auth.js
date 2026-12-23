@@ -159,7 +159,7 @@
   client.auth.onAuthStateChange((_event, session) => {
     renderUser(session);
   });
-  client.auth.getSession().then(({ data, error }) => {
+  client.auth.getSession().then(async ({ data, error }) => {
     if (error) console.warn("Orion session restore failed:", error.message);
     renderUser(data?.session || null);
     if (data?.session?.user) await ensureProfile(data.session.user);
