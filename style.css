@@ -628,3 +628,7 @@ body{
 .auth-switch,.auth-reset{border:0;background:none;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin:13px 12px 0 0}
 @media(max-width:720px){.account-menu{order:4}.account-trigger{min-height:38px}.account-dropdown{right:0}.header{gap:10px}.nav.open{z-index:35}}
 @media(max-width:480px){.auth-dialog{padding:30px 22px}.auth-dialog h2{font-size:46px}}
+
+.auth-dialog select,.auth-dialog textarea{width:100%;min-height:46px;padding:12px 13px;background:#090909;border:1px solid var(--line);color:var(--cream);font:12px var(--body);outline:none}
+.auth-dialog textarea{resize:vertical;min-height:120px;line-height:1.6}
+.auth-dialog select:focus,.auth-dialog textarea:focus{border-color:var(--red-light)}
