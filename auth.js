@@ -48,7 +48,7 @@
     $("auth-form").reset();
     setStatus("");
   };
-  const renderUser = async (session) => {
+  const renderUser = (session) => {
     const user = session?.user || null;
     const isAdmin = user?.app_metadata?.role === "admin";
     trigger.innerHTML = user
@@ -59,15 +59,15 @@
     $("account-signup").hidden = !!user;
     $("account-signout").hidden = !user;
     $("account-admin").hidden = !isAdmin;
-    if (user) {
-      const profile = {
-        id: user.id,
-        display_name: String(user.user_metadata?.display_name || "").slice(0, 60) || null,
-        updated_at: new Date().toISOString()
-      };
-      const { error } = await client.from("profiles").upsert(profile, { onConflict: "id" });
-      if (error) console.warn("Orion profile sync failed:", error.message);
-    }
+  };
+  const ensureProfile = async (user) => {
+    if (!user) return;
+    const { error } = await client.from("profiles").upsert({
+      id: user.id,
+      display_name: String(user.user_metadata?.display_name || "").slice(0, 60) || null,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "id" });
+    if (error) console.warn("Orion profile sync failed:", error.message);
   };
 
   trigger.addEventListener("click", () => {
@@ -101,7 +101,7 @@
       return;
     }
     const { error } = await client.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin + window.location.pathname
+      redirectTo: "https://narahcgg-wq.github.io/OrionOptimized/"
     });
     setStatus(error ? "Couldn't send a reset email. Check the address and try again." : "If an account exists for that email, a reset link is on its way.", error ? "error" : "success");
   });
@@ -126,11 +126,12 @@
         const displayName = $("auth-name").value.trim();
         if (!displayName) throw new Error("Enter a display name.");
         const { data, error } = await client.auth.signUp({
-          email, password, options: { data: { display_name: displayName } }
+          email, password, options: { data: { display_name: displayName }, emailRedirectTo: "https://narahcgg-wq.github.io/OrionOptimized/" }
         });
         if (error) throw error;
         if (data.session) {
-          await renderUser(data.session);
+          renderUser(data.session);
+          await ensureProfile(data.user);
           closeAuth();
         } else {
           setStatus("Account created. Check your email to confirm your address, then sign in.", "success");
@@ -139,7 +140,8 @@
       } else {
         const { data, error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        await renderUser(data.session);
+        renderUser(data.session);
+        await ensureProfile(data.user);
         closeAuth();
       }
     } catch (error) {
@@ -160,6 +162,7 @@
   client.auth.getSession().then(({ data, error }) => {
     if (error) console.warn("Orion session restore failed:", error.message);
     renderUser(data?.session || null);
+    if (data?.session?.user) await ensureProfile(data.session.user);
   });
   setMode("signin");
 })();
