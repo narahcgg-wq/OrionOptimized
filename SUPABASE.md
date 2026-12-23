@@ -4,10 +4,10 @@ This repository is a static GitHub Pages site connected to Supabase.
 
 ## Project
 
-- Project: `OrionDatabase`
-- Region: `eu-west-1` (Ireland)
-- Project ref: `zszsaleqfpfrzyxngebs`
-- API URL: `https://zszsaleqfpfrzyxngebs.supabase.co`
+- Project: `OrionDatabase-IN`
+- Region: `ap-south-1` (Mumbai, India)
+- Project ref: `hbxlminrepyoulatkdyy`
+- API URL: `https://hbxlminrepyoulatkdyy.supabase.co`
 - Browser SDK: `@supabase/supabase-js@2.121.0`
 - Browser key: Supabase **publishable** key only. It is intentionally public and is protected by grants and Row Level Security.
 
