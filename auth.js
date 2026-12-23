@@ -30,6 +30,9 @@
     $("auth-name-label").hidden = !signup;
     $("auth-name").required = signup;
     $("auth-password").autocomplete = signup || recovery ? "new-password" : "current-password";
+    // Existing accounts may have passwords shorter than the signup policy.
+    // Enforce the 12-character minimum only when creating/changing a password.
+    $("auth-password").minLength = signup || recovery ? 12 : 1;
     $("auth-submit").innerHTML = signup ? "Create account <span>↗</span>" : recovery ? "Update password <span>↗</span>" : "Sign in <span>↗</span>";
     $("auth-switch").hidden = recovery;
     $("auth-switch").textContent = signup ? "Already have an account? Sign in" : "New to Orion? Create an account";
@@ -167,7 +170,7 @@
       $("auth-form").reportValidity();
       return;
     }
-    if (mode === "signup" && password.length < 12) {
+    if ((mode === "signup" || mode === "recovery") && password.length < 12) {
       setStatus("Use a password with at least 12 characters.", "error");
       return;
     }
