@@ -134,8 +134,8 @@
           await ensureProfile(data.user);
           closeAuth();
         } else {
-          setStatus("Account created. Check your email to confirm your address, then sign in.", "success");
           setMode("signin");
+          setStatus("Account created. Check your email to confirm your address, then sign in.", "success");
         }
       } else {
         const { data, error } = await client.auth.signInWithPassword({ email, password });
