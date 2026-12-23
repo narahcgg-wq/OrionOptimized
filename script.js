@@ -1,203 +1,292 @@
 
-'use strict';
+document.documentElement.classList.add("js");
 
-(() => {
-  // Mark JavaScript as active only after this file executes successfully.
-  document.documentElement.classList.add('js');
+document.addEventListener("DOMContentLoaded", () => {
+    // FOOTER YEAR
+    const year = document.getElementById("year");
 
-  const menuButton = document.querySelector('.menu-toggle');
-  const navigation = document.querySelector('.main-nav');
+    if (year) {
+        year.textContent = new Date().getFullYear();
+    }
 
-  function closeMenu() {
-    if (!menuButton || !navigation) return;
-    navigation.classList.remove('open');
-    menuButton.setAttribute('aria-expanded', 'false');
-    menuButton.setAttribute('aria-label', 'Open menu');
-  }
+    // MOBILE NAVIGATION
+    const menuToggle = document.querySelector(".menu-toggle");
+    const mainNav = document.querySelector(".main-nav");
+    const navLinks = document.querySelectorAll(".nav-link");
 
-  // Mobile navigation
-  if (menuButton && navigation) {
-    menuButton.addEventListener('click', () => {
-      const opened = navigation.classList.toggle('open');
-      menuButton.setAttribute('aria-expanded', String(opened));
-      menuButton.setAttribute('aria-label', opened ? 'Close menu' : 'Open menu');
-    });
+    function closeMenu() {
+        if (!menuToggle || !mainNav) return;
 
-    navigation.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', closeMenu);
-    });
+        mainNav.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+    }
 
-    document.addEventListener('click', event => {
-      if (!event.target.closest('.site-header')) closeMenu();
-    });
+    if (menuToggle && mainNav) {
+        menuToggle.addEventListener("click", () => {
+            const isOpen = mainNav.classList.toggle("open");
 
-    window.addEventListener('resize', () => {
-      if (window.innerWidth > 650) closeMenu();
-    });
-  }
-
-  // Active navbar section
-  const navLinks = [...document.querySelectorAll('.main-nav a')];
-
-  if ('IntersectionObserver' in window && navLinks.length) {
-    const navObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-
-        const activeLink = navLinks.find(
-          link => link.hash === '#' + entry.target.id
-        );
-
-        if (!activeLink) return;
+            menuToggle.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
+        });
 
         navLinks.forEach(link => {
-          link.classList.toggle('active', link === activeLink);
+            link.addEventListener("click", closeMenu);
         });
-      });
-    }, {
-      rootMargin: '-28% 0px -62% 0px'
-    });
 
-    document.querySelectorAll('main section[id]').forEach(section => {
-      navObserver.observe(section);
-    });
-  }
-
-  // Interactive preview
-  const preview = {
-    overview: {
-      kicker: 'WELCOME BACK',
-      title: 'System overview',
-      description: 'Your Windows setup, at a glance.',
-      content: `
-        <div class="demo-info-card">
-          <small>DEVICE</small>
-          <strong>Your PC</strong>
-          <span>System information preview</span>
-        </div>
-        <div class="demo-info-card">
-          <small>TOOLS</small>
-          <strong>In one place</strong>
-          <span>A clearer way to navigate</span>
-        </div>
-        <div class="demo-wide-card">
-          <div>
-            <small>ORION STATUS</small>
-            <strong>Under development</strong>
-          </div>
-          <span class="status-pill">CONCEPT UI</span>
-        </div>`
-    },
-
-    cleanup: {
-      kicker: 'MAINTENANCE',
-      title: 'Cleanup tools',
-      description: 'Review before you remove. Stay in control.',
-      content: `
-        <div class="demo-info-card">
-          <small>SCAN</small>
-          <strong>Review files</strong>
-          <span>Find temporary data</span>
-        </div>
-        <div class="demo-info-card">
-          <small>ACTION</small>
-          <strong>Your choice</strong>
-          <span>No silent cleanup</span>
-        </div>
-        <div class="demo-wide-card">
-          <div>
-            <small>SAFETY FIRST</small>
-            <strong>Nothing is deleted in this preview</strong>
-          </div>
-          <span class="status-pill">DEMO ONLY</span>
-        </div>`
-    },
-
-    settings: {
-      kicker: 'CONFIGURATION',
-      title: 'System controls',
-      description: 'Clear settings. Clear explanations.',
-      content: `
-        <div class="demo-info-card">
-          <small>CONTROL</small>
-          <strong>Understand it</strong>
-          <span>Know what a setting does</span>
-        </div>
-        <div class="demo-info-card">
-          <small>ACCESS</small>
-          <strong>One workspace</strong>
-          <span>Find supported options</span>
-        </div>
-        <div class="demo-wide-card">
-          <div>
-            <small>USER CONTROL</small>
-            <strong>You decide what changes</strong>
-          </div>
-          <span class="status-pill">CONCEPT UI</span>
-        </div>`
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                closeMenu();
+            }
+        });
     }
-  };
 
-  const tabs = [...document.querySelectorAll('.demo-tab')];
-  const sideItems = [...document.querySelectorAll('.sidebar-item')];
+    // NAVIGATION ACTIVE SECTION
+    const sections = document.querySelectorAll(
+        "main section[id]"
+    );
 
-  const kicker = document.getElementById('screen-kicker');
-  const title = document.getElementById('screen-title');
-  const description = document.getElementById('screen-desc');
-  const content = document.getElementById('screen-content');
+    if ("IntersectionObserver" in window) {
+        const sectionObserver = new IntersectionObserver(
+            entries => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
 
-  function setPreview(view) {
-    const data = preview[view];
+                    const currentId = entry.target.id;
 
-    if (!data || !kicker || !title || !description || !content) return;
+                    navLinks.forEach(link => {
+                        const isActive =
+                            link.getAttribute("href") === `#${currentId}`;
 
-    kicker.textContent = data.kicker;
-    title.textContent = data.title;
-    const dot = document.createElement('span');
-    dot.textContent = '.';
-    title.appendChild(dot);
+                        link.classList.toggle("active", isActive);
+                    });
+                });
+            },
+            {
+                rootMargin: "-35% 0px -55% 0px",
+                threshold: 0
+            }
+        );
 
-    description.textContent = data.description;
-    content.innerHTML = data.content;
+        sections.forEach(section => {
+            sectionObserver.observe(section);
+        });
+    }
+
+    // SCROLL REVEAL
+    const revealElements = document.querySelectorAll(".reveal");
+
+    if ("IntersectionObserver" in window) {
+        const revealObserver = new IntersectionObserver(
+            (entries, observer) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+
+                    entry.target.classList.add("visible");
+                    observer.unobserve(entry.target);
+                });
+            },
+            {
+                threshold: 0.12
+            }
+        );
+
+        revealElements.forEach(element => {
+            revealObserver.observe(element);
+        });
+    } else {
+        revealElements.forEach(element => {
+            element.classList.add("visible");
+        });
+    }
+
+    // INTERACTIVE CONCEPT PREVIEW
+    const demoData = {
+        overview: {
+            kicker: "YOUR SYSTEM",
+            title: "Overview",
+            description: "Your PC, at a glance.",
+            content: `
+                <div class="demo-stat-grid">
+                    <div class="demo-stat">
+                        <span>DEVICE</span>
+                        <strong>Windows PC</strong>
+                        <small>Illustrative preview</small>
+                    </div>
+                    <div class="demo-stat">
+                        <span>STATUS</span>
+                        <strong class="red-text">Concept</strong>
+                        <small>Not connected to a PC</small>
+                    </div>
+                </div>
+                <div class="demo-panel">
+                    <div class="demo-panel-heading">
+                        <span>QUICK ACCESS</span>
+                        <span class="panel-mark">ORION / 01</span>
+                    </div>
+                    <div class="demo-quick-row">
+                        <span>System management</span>
+                        <span class="planned-pill">PLANNED</span>
+                    </div>
+                    <div class="demo-quick-row">
+                        <span>Storage cleanup</span>
+                        <span class="planned-pill">PLANNED</span>
+                    </div>
+                    <div class="demo-quick-row">
+                        <span>Performance controls</span>
+                        <span class="planned-pill">PLANNED</span>
+                    </div>
+                </div>
+            `
+        },
+
+        cleanup: {
+            kicker: "SYSTEM CLEANUP",
+            title: "Cleanup",
+            description: "A cleaner way to manage system clutter.",
+            content: `
+                <div class="demo-panel">
+                    <div class="demo-panel-heading">
+                        <span>CLEANUP TOOLS</span>
+                        <span class="panel-mark">02 / CLEAN</span>
+                    </div>
+                    <div class="demo-quick-row">
+                        <span>Temporary files</span>
+                        <span class="planned-pill">PLANNED</span>
+                    </div>
+                    <div class="demo-quick-row">
+                        <span>Cache management</span>
+                        <span class="planned-pill">PLANNED</span>
+                    </div>
+                    <div class="demo-quick-row">
+                        <span>Storage overview</span>
+                        <span class="planned-pill">PLANNED</span>
+                    </div>
+                </div>
+                <div class="demo-stat-grid" style="margin-top:12px">
+                    <div class="demo-stat">
+                        <span>SCAN STATUS</span>
+                        <strong class="red-text">Preview only</strong>
+                        <small>No actual scan performed</small>
+                    </div>
+                    <div class="demo-stat">
+                        <span>AVAILABLE TOOLS</span>
+                        <strong>In development</strong>
+                        <small>Not yet functional</small>
+                    </div>
+                </div>
+            `
+        },
+
+        settings: {
+            kicker: "CONFIGURATION",
+            title: "Settings",
+            description: "Your experience, your preferences.",
+            content: `
+                <div class="demo-panel">
+                    <div class="demo-panel-heading">
+                        <span>APPLICATION SETTINGS</span>
+                        <span class="panel-mark">03 / CONFIG</span>
+                    </div>
+                    <div class="demo-quick-row">
+                        <span>Appearance</span>
+                        <span class="planned-pill">PLANNED</span>
+                    </div>
+                    <div class="demo-quick-row">
+                        <span>Startup preferences</span>
+                        <span class="planned-pill">PLANNED</span>
+                    </div>
+                    <div class="demo-quick-row">
+                        <span>About Orion</span>
+                        <span class="planned-pill">PLANNED</span>
+                    </div>
+                </div>
+                <div class="demo-stat" style="margin-top:12px">
+                    <span>APPLICATION VERSION</span>
+                    <strong class="red-text">Not released</strong>
+                    <small>Version details will be announced later.</small>
+                </div>
+            `
+        }
+    };
+
+    const tabs = document.querySelectorAll(".demo-tab");
+    const sidebarItems = document.querySelectorAll(".sidebar-item");
+
+    const screenKicker = document.getElementById("screen-kicker");
+    const screenTitle = document.getElementById("screen-title");
+    const screenDesc = document.getElementById("screen-desc");
+    const screenContent = document.getElementById("screen-content");
+
+    function setDemoView(view) {
+        const data = demoData[view];
+
+        if (!data || !screenKicker || !screenTitle ||
+            !screenDesc || !screenContent) {
+            return;
+        }
+
+        screenKicker.textContent = data.kicker;
+        screenTitle.textContent = "";
+        
+        const titleText = document.createTextNode(
+            data.title
+        );
+
+        const titleDot = document.createElement("span");
+        titleDot.textContent = ".";
+
+        screenTitle.appendChild(titleText);
+        screenTitle.appendChild(titleDot);
+
+        screenDesc.textContent = data.description;
+
+        // These templates are fixed application-owned strings.
+        screenContent.innerHTML = data.content;
+
+        tabs.forEach(tab => {
+            tab.classList.toggle(
+                "active",
+                tab.dataset.view === view
+            );
+        });
+
+        sidebarItems.forEach(item => {
+            item.classList.toggle(
+                "active",
+                item.dataset.side === view
+            );
+        });
+    }
 
     tabs.forEach(tab => {
-      const active = tab.dataset.view === view;
-      tab.classList.toggle('active', active);
-      tab.setAttribute('aria-selected', String(active));
+        tab.addEventListener("click", () => {
+            setDemoView(tab.dataset.view);
+        });
     });
 
-    sideItems.forEach(item => {
-      item.classList.toggle('selected', item.dataset.side === view);
-    });
-  }
-
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => setPreview(tab.dataset.view));
-  });
-
-  sideItems.forEach(item => {
-    item.addEventListener('click', () => setPreview(item.dataset.side));
-  });
-
-  // Scroll reveals
-  const revealItems = document.querySelectorAll('.reveal');
-  const reducedMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-  ).matches;
-
-  if ('IntersectionObserver' in window && !reducedMotion) {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      });
-    }, {
-      threshold: 0.12
+    sidebarItems.forEach(item => {
+        item.addEventListener("click", () => {
+            setDemoView(item.dataset.side);
+        });
     });
 
-    revealItems.forEach(item => revealObserver.observe(item));
-  } else {
-    revealItems.forEach(item => item.classList.add('visible'));
-  }
-})();
+    // FAQ: keep the accordion tidy.
+    const faqItems = document.querySelectorAll(".faq details");
+
+    faqItems.forEach(item => {
+        item.addEventListener("toggle", () => {
+            if (!item.open) return;
+
+            faqItems.forEach(otherItem => {
+                if (otherItem !== item) {
+                    otherItem.open = false;
+                }
+            });
+        });
+    });
+
+    // Make sure the default demo state is correct.
+    setDemoView("overview");
+});
