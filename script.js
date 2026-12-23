@@ -136,6 +136,45 @@
     });
   }
 
+  function initializeLiquidGlassNav() {
+    const header = document.querySelector(".header");
+    const nav = document.querySelector(".header .nav");
+    if (!header || !nav) return;
+
+    const moveLens = (link) => {
+      if (!link || window.innerWidth <= 720) {
+        nav.style.setProperty("--lens-opacity", "0");
+        return;
+      }
+      const navRect = nav.getBoundingClientRect();
+      const linkRect = link.getBoundingClientRect();
+      nav.style.setProperty("--lens-x", (linkRect.left - navRect.left - 13) + "px");
+      nav.style.setProperty("--lens-width", (linkRect.width + 26) + "px");
+      nav.style.setProperty("--lens-opacity", "1");
+    };
+    const activeLink = () => nav.querySelector(".nav-link.active") || nav.querySelector(".nav-link");
+    nav.querySelectorAll(".nav-link").forEach((link) => {
+      link.addEventListener("pointerenter", () => moveLens(link));
+      link.addEventListener("focus", () => moveLens(link));
+      link.addEventListener("click", () => {
+        nav.querySelectorAll(".nav-link").forEach((item) => item.classList.toggle("active", item === link));
+        moveLens(link);
+      });
+    });
+    nav.addEventListener("pointerleave", () => moveLens(activeLink()));
+    header.addEventListener("pointermove", (event) => {
+      const rect = header.getBoundingClientRect();
+      header.style.setProperty("--glass-x", (event.clientX - rect.left) + "px");
+      header.style.setProperty("--glass-y", (event.clientY - rect.top) + "px");
+    }, { passive: true });
+    header.addEventListener("pointerleave", () => {
+      header.style.setProperty("--glass-x", "50%");
+      header.style.setProperty("--glass-y", "0%");
+    });
+    window.addEventListener("resize", () => moveLens(activeLink()), { passive: true });
+    moveLens(activeLink());
+  }
+
   function initializeFaq() {
     const items = document.querySelectorAll(".faq details");
     items.forEach((item) => {
@@ -165,6 +204,7 @@
     if (year) year.textContent = String(new Date().getFullYear());
     initializeLoader();
     initializeNavigation();
+    initializeLiquidGlassNav();
     initializeObservers();
     initializeSpotlightsAndTilt();
     initializeFaq();
