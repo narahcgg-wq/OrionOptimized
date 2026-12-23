@@ -16,6 +16,8 @@
   if (!trigger || !dropdown || !overlay) return;
 
   let mode = "signin";
+  let pendingSignup = null;
+  let otpField = null;
   const setStatus = (message, type = "") => {
     $("auth-status").textContent = message;
     $("auth-status").className = "auth-status" + (type ? " is-" + type : "");
@@ -23,23 +25,33 @@
   const setMode = (next) => {
     mode = next;
     const signup = mode === "signup";
+    const otpStep = mode === "signup-otp";
     const recovery = mode === "recovery";
-    $("auth-title").innerHTML = signup ? "JOIN THE<br><span>ORBIT.</span>" : recovery ? "RESET YOUR<br><span>PASSWORD.</span>" : "WELCOME<br><span>BACK.</span>";
-    $("auth-intro").textContent = signup ? "Create an Orion account with your email address." : recovery ? "Choose a new password for your Orion account." : "Sign in to your Orion account.";
+    $("auth-title").innerHTML = signup || otpStep ? "JOIN THE<br><span>ORBIT.</span>" : recovery ? "RESET YOUR<br><span>PASSWORD.</span>" : "WELCOME<br><span>BACK.</span>";
+    $("auth-intro").textContent = otpStep ? "Enter the 6-digit code sent to your email, then activate your password account." : signup ? "Verify your email with a one-time code, then create your permanent password." : recovery ? "Choose a new password for your Orion account." : "Sign in to your Orion account.";
     $("auth-name").hidden = !signup;
+    $("auth-email").readOnly = otpStep;
+    $("auth-password").hidden = otpStep;
+    if (otpField) otpField.hidden = !otpStep;
     $("auth-name-label").hidden = !signup;
     $("auth-name").required = signup;
     $("auth-password").autocomplete = signup || recovery ? "new-password" : "current-password";
     // Existing accounts may have passwords shorter than the signup policy.
     // Enforce the 12-character minimum only when creating/changing a password.
     $("auth-password").minLength = signup || recovery ? 12 : 1;
-    $("auth-submit").innerHTML = signup ? "Create account <span>↗</span>" : recovery ? "Update password <span>↗</span>" : "Sign in <span>↗</span>";
-    $("auth-switch").hidden = recovery;
+    $("auth-submit").innerHTML = otpStep ? "Verify code & create account <span>↗</span>" : signup ? "Send verification code <span>↗</span>" : recovery ? "Update password <span>↗</span>" : "Sign in <span>↗</span>";
+    $("auth-switch").hidden = recovery || otpStep;
     $("auth-switch").textContent = signup ? "Already have an account? Sign in" : "New to Orion? Create an account";
     $("auth-reset").hidden = signup || recovery;
-    if ($("auth-google")) $("auth-google").hidden = recovery;
+    if ($("auth-google")) $("auth-google").hidden = recovery || otpStep;
     setStatus("");
   };
+  otpField = document.createElement("input");
+  otpField.id = "auth-otp"; otpField.type = "text"; otpField.inputMode = "numeric";
+  otpField.autocomplete = "one-time-code"; otpField.maxLength = 6; otpField.pattern = "[0-9]{6}";
+  otpField.placeholder = "6-digit email code"; otpField.setAttribute("aria-label", "Email verification code");
+  otpField.hidden = true; otpField.required = true; otpField.className = $("auth-password").className;
+  $("auth-password").insertAdjacentElement("afterend", otpField);
   const openAuth = (next = "signin") => {
     dropdown.hidden = true;
     trigger.setAttribute("aria-expanded", "false");
@@ -52,6 +64,10 @@
     overlay.hidden = true;
     document.body.style.overflow = "";
     $("auth-form").reset();
+    pendingSignup = null;
+    $("auth-email").readOnly = false;
+    if (otpField) otpField.hidden = true;
+    $("auth-password").hidden = false;
     setStatus("");
   };
   const renderUser = (session) => {
@@ -165,8 +181,9 @@
     event.preventDefault();
     const email = $("auth-email").value.trim().toLowerCase();
     const password = $("auth-password").value;
+    const otp = otpField ? otpField.value.trim() : "";
     const submit = $("auth-submit");
-    if (!$("auth-email").checkValidity() || !$("auth-password").checkValidity()) {
+    if (!$("auth-email").checkValidity() || (mode !== "signup-otp" && !$("auth-password").checkValidity()) || (mode === "signup-otp" && !otpField.checkValidity())) {
       $("auth-form").reportValidity();
       return;
     }
@@ -175,7 +192,7 @@
       return;
     }
     submit.disabled = true;
-    setStatus(mode === "signup" ? "Creating your account…" : "Signing you in…");
+    setStatus(mode === "signup" ? "Sending your verification code…" : mode === "signup-otp" ? "Verifying your code…" : "Signing you in…");
     try {
       if (mode === "recovery") {
         const { error } = await client.auth.updateUser({ password });
@@ -185,18 +202,27 @@
       } else if (mode === "signup") {
         const displayName = $("auth-name").value.trim();
         if (!displayName) throw new Error("Enter a display name.");
-        const { data, error } = await client.auth.signUp({
-          email, password, options: { data: { display_name: displayName }, emailRedirectTo: "https://narahcgg-wq.github.io/OrionOptimized/" }
+        pendingSignup = { email, password, displayName };
+        const { error } = await client.auth.signInWithOtp({
+          email, options: { shouldCreateUser: true, data: { display_name: displayName } }
         });
         if (error) throw error;
-        if (data.session) {
-          renderUser(data.session);
-          await ensureProfile(data.user);
-          closeAuth();
-        } else {
-          setMode("signin");
-          setStatus("Account created. Check your email to confirm your address, then sign in.", "success");
-        }
+        setMode("signup-otp");
+        setStatus("Code sent. Check your inbox and enter the 6-digit code.", "success");
+        otpField.focus();
+      } else if (mode === "signup-otp") {
+        if (!pendingSignup || pendingSignup.email !== email) throw new Error("Restart signup to request a fresh code.");
+        const { data, error } = await client.auth.verifyOtp({ email, token: otp, type: "email" });
+        if (error) throw error;
+        const { data: updated, error: passwordError } = await client.auth.updateUser({
+          password: pendingSignup.password, data: { display_name: pendingSignup.displayName }
+        });
+        if (passwordError) throw passwordError;
+        const { data: sessionData } = await client.auth.getSession();
+        renderUser(sessionData.session);
+        await ensureProfile(updated.user || data.user);
+        pendingSignup = null;
+        closeAuth();
       } else {
         const { data, error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
