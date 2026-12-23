@@ -23,15 +23,17 @@
   const setMode = (next) => {
     mode = next;
     const signup = mode === "signup";
-    $("auth-title").innerHTML = signup ? "JOIN THE<br><span>ORBIT.</span>" : "WELCOME<br><span>BACK.</span>";
-    $("auth-intro").textContent = signup ? "Create an Orion account with your email address." : "Sign in to your Orion account.";
+    const recovery = mode === "recovery";
+    $("auth-title").innerHTML = signup ? "JOIN THE<br><span>ORBIT.</span>" : recovery ? "RESET YOUR<br><span>PASSWORD.</span>" : "WELCOME<br><span>BACK.</span>";
+    $("auth-intro").textContent = signup ? "Create an Orion account with your email address." : recovery ? "Choose a new password for your Orion account." : "Sign in to your Orion account.";
     $("auth-name").hidden = !signup;
     $("auth-name-label").hidden = !signup;
     $("auth-name").required = signup;
-    $("auth-password").autocomplete = signup ? "new-password" : "current-password";
-    $("auth-submit").innerHTML = signup ? "Create account <span>↗</span>" : "Sign in <span>↗</span>";
+    $("auth-password").autocomplete = signup || recovery ? "new-password" : "current-password";
+    $("auth-submit").innerHTML = signup ? "Create account <span>↗</span>" : recovery ? "Update password <span>↗</span>" : "Sign in <span>↗</span>";
+    $("auth-switch").hidden = recovery;
     $("auth-switch").textContent = signup ? "Already have an account? Sign in" : "New to Orion? Create an account";
-    $("auth-reset").hidden = signup;
+    $("auth-reset").hidden = signup || recovery;
     setStatus("");
   };
   const openAuth = (next = "signin") => {
@@ -58,6 +60,7 @@
     $("account-signin").hidden = !!user;
     $("account-signup").hidden = !!user;
     $("account-signout").hidden = !user;
+    if ($("account-feedback")) $("account-feedback").hidden = !user;
     $("account-admin").hidden = !isAdmin;
   };
   const ensureProfile = async (user) => {
@@ -83,6 +86,40 @@
   });
   $("account-signin").addEventListener("click", () => openAuth("signin"));
   $("account-signup").addEventListener("click", () => openAuth("signup"));
+  if ($("account-feedback")) $("account-feedback").addEventListener("click", () => {
+    dropdown.hidden = true;
+    $("feedback-overlay").hidden = false;
+    document.body.style.overflow = "hidden";
+    $("feedback-subject").focus();
+  });
+  if ($("feedback-close")) $("feedback-close").addEventListener("click", () => {
+    $("feedback-overlay").hidden = true;
+    document.body.style.overflow = "";
+    $("feedback-form").reset();
+  });
+  if ($("feedback-overlay")) $("feedback-overlay").addEventListener("click", (event) => {
+    if (event.target === $("feedback-overlay")) $("feedback-close").click();
+  });
+  if ($("feedback-form")) $("feedback-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const { data: { user } } = await client.auth.getUser();
+    if (!user) { $("feedback-status").textContent = "Sign in to send feedback."; return; }
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+    const submit = $("feedback-submit"); submit.disabled = true;
+    $("feedback-status").textContent = "Sending…";
+    const values = new FormData(form);
+    const { error } = await client.from("feedback").insert({
+      user_id: user.id,
+      category: String(values.get("category")),
+      subject: String(values.get("subject")).trim(),
+      message: String(values.get("message")).trim()
+    });
+    submit.disabled = false;
+    $("feedback-status").textContent = error ? "Couldn't send feedback. Please try again." : "Feedback sent. Thanks for helping improve Orion.";
+    $("feedback-status").className = "auth-status " + (error ? "is-error" : "is-success");
+    if (!error) window.setTimeout(() => $("feedback-close").click(), 1400);
+  });
   $("account-signout").addEventListener("click", async () => {
     const { error } = await client.auth.signOut();
     if (error) console.error("Sign out failed:", error.message);
@@ -122,7 +159,12 @@
     submit.disabled = true;
     setStatus(mode === "signup" ? "Creating your account…" : "Signing you in…");
     try {
-      if (mode === "signup") {
+      if (mode === "recovery") {
+        const { error } = await client.auth.updateUser({ password });
+        if (error) throw error;
+        setStatus("Password updated successfully.", "success");
+        closeAuth();
+      } else if (mode === "signup") {
         const displayName = $("auth-name").value.trim();
         if (!displayName) throw new Error("Enter a display name.");
         const { data, error } = await client.auth.signUp({
@@ -156,8 +198,9 @@
     }
   });
 
-  client.auth.onAuthStateChange((_event, session) => {
+  client.auth.onAuthStateChange((event, session) => {
     renderUser(session);
+    if (event === "PASSWORD_RECOVERY") openAuth("recovery");
   });
   client.auth.getSession().then(async ({ data, error }) => {
     if (error) console.warn("Orion session restore failed:", error.message);
