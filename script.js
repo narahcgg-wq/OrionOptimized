@@ -161,8 +161,8 @@
     }
 
     const client = sdk.createClient(
-      "https://zszsaleqfpfrzyxngebs.supabase.co",
-      "sb_publishable_M7Os52Oi8PVdwgv4Z6222Q_DegBkbUt"
+      "https://hbxlminrepyoulatkdyy.supabase.co",
+      "sb_publishable_DhRtkgIJkf_IFXF1UAtrgA_QvW_8MKn"
     );
 
     form.addEventListener("submit", async (event) => {
