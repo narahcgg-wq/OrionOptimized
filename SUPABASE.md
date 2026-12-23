@@ -10,6 +10,7 @@ This repository is a static GitHub Pages site connected to Supabase.
 - API URL: `https://hbxlminrepyoulatkdyy.supabase.co`
 - Browser SDK: `@supabase/supabase-js@2.121.0`
 - Browser key: Supabase **publishable** key only. It is intentionally public and is protected by grants and Row Level Security.
+- The earlier `OrionDatabase` project in `eu-west-1` is not used by the website. It was left untouched; the production schema was created in this Mumbai project, and there were no user rows to migrate.
 
 Never place a Supabase secret key or legacy service-role key in this repository, a browser, or a GitHub Pages setting.
 
