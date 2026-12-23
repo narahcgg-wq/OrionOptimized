@@ -211,5 +211,6 @@
   else authReady();
   window.orionSupabase?.auth.onAuthStateChange((_event, session) => {
     if (!session) { app.hidden = true; gate.hidden = false; gate.textContent = "Sign in with an administrator account using the Account menu above."; gate.classList.add("error"); }
+    else window.setTimeout(verifyAdmin, 0);
   });
 })();
