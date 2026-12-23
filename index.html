@@ -1,300 +1,314 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b0b0b">
-  <meta name="description" content="ORION OPTIMIZED — Take control of your Windows experience.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="ORION OPTIMIZED is a Windows utility in development, built to put useful system controls in one place.">
   <title>ORION OPTIMIZED — Take Control</title>
-
+  <link rel="icon" type="image/png" href="logo/orion-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="./style.css?v=3">
-  <script src="./script.js?v=3" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css?v=4">
+  <script src="./script.js?v=4" defer></script>
 </head>
-
 <body>
-  <header class="navbar">
-    <a class="brand" href="#home">
-      <span class="brand-mark">O</span>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header" id="top">
+    <a class="brand" href="#home" aria-label="ORION OPTIMIZED home">
+      <img src="logo/orion-symbol.png" alt="" class="brand-symbol">
       <span>ORION <b>OPTIMIZED</b></span>
     </a>
 
-    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">
-      <span></span>
-      <span></span>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">
+      <i></i><i></i>
     </button>
 
-    <nav class="nav-links" aria-label="Main navigation">
-      <a class="active" href="#home">Home</a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#home" class="active">Home</a>
       <a href="#features">Features</a>
       <a href="#performance">Performance</a>
       <a href="#faq">FAQ</a>
     </nav>
 
-    <a class="nav-download" href="#download">Download <span>↗</span></a>
+    <a class="header-cta" href="#download">Download <span>↗</span></a>
   </header>
 
   <main>
-    <section class="hero section" id="home">
-      <div class="hero-content">
-        <div class="eyebrow">
-          <span class="status-dot"></span>
-          WINDOWS OPTIMIZATION UTILITY
-        </div>
-
-        <h1>YOUR PC.<br><span>YOUR RULES.</span></h1>
-
-        <p class="hero-description">
-          Take control of your Windows experience. ORION OPTIMIZED is being
-          built to bring useful system tools, cleaner workflows and more
-          control into one focused application.
-        </p>
+    <section class="hero section-wrap" id="home">
+      <div class="hero-copy reveal">
+        <p class="eyebrow"><span class="live-dot"></span> WINDOWS UTILITY / IN DEVELOPMENT</p>
+        <h1>YOUR PC.<br><em>YOUR RULES.</em></h1>
+        <p class="hero-lede">Windows has enough menus already. ORION is being built to bring useful system tools and everyday controls into one place — without the noise.</p>
 
         <div class="hero-actions">
-          <a class="button primary-button" href="#download">Get ORION <span>↗</span></a>
-          <a class="button secondary-button" href="#features">Explore features <span>↓</span></a>
+          <a class="button button-red" href="#download">Meet ORION <span>↗</span></a>
+          <a class="text-link" href="#features">See what we're building <span>↓</span></a>
         </div>
 
-        <div class="hero-footnote">
-          <span></span> DEVELOPED BY ORION DIGITAL
+        <div class="hero-meta">
+          <span>01 — THE CONTROL CENTRE</span>
+          <span>BUILT BY ORION DIGITAL</span>
         </div>
       </div>
 
-      <div class="product-visual">
-        <div class="visual-heading">
-          <span>ORION / SYSTEM UTILITY</span>
-          <span class="preview-tag">INTERFACE CONCEPT</span>
+      <div class="hero-art reveal reveal-late">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="art-stamp">SYSTEM<br>CONTROL<br><b>001</b></div>
+        <img src="logo/orion-logo.png" class="hero-logo" alt="ORION OPTIMIZED logo">
+        <div class="hero-art-bottom">
+          <span>PRECISION OVER PROMISES</span>
+          <span class="art-cross">✳</span>
+        </div>
+      </div>
+
+      <div class="hero-side-note">A BETTER WAY TO HANDLE YOUR WINDOWS SETUP <span>—</span></div>
+    </section>
+
+    <div class="ticker" aria-label="ORION principles">
+      <div class="ticker-track">
+        <span>LESS CLUTTER</span><b>✳</b>
+        <span>MORE CONTROL</span><b>✳</b>
+        <span>USEFUL TOOLS</span><b>✳</b>
+        <span>NO FAKE PROMISES</span><b>✳</b>
+        <span>LESS CLUTTER</span><b>✳</b>
+        <span>MORE CONTROL</span><b>✳</b>
+        <span>USEFUL TOOLS</span><b>✳</b>
+        <span>NO FAKE PROMISES</span><b>✳</b>
+      </div>
+    </div>
+
+    <section class="features section-wrap section-space" id="features">
+      <div class="section-top reveal">
+        <p class="eyebrow">01 / WHAT WE'RE BUILDING</p>
+        <p class="mono-note">A TOOLBOX, NOT A MAGIC BUTTON.</p>
+      </div>
+
+      <div class="features-heading reveal">
+        <h2>THE TOOLS<br><em>SHOULD BE</em><br>YOURS.</h2>
+        <p>We want the useful stuff close at hand. No mystery switches. No “boost your PC by 900%” nonsense. Just clear tools that tell you what they're doing.</p>
+      </div>
+
+      <div class="feature-stack">
+        <article class="feature-row reveal">
+          <span class="feature-no">01</span>
+          <div class="feature-mark">⌘</div>
+          <div class="feature-info">
+            <h3>System overview</h3>
+            <p>See key information about your Windows setup without hunting through settings.</p>
+          </div>
+          <span class="feature-state">PLANNED</span>
+          <span class="row-arrow">↗</span>
+        </article>
+
+        <article class="feature-row reveal">
+          <span class="feature-no">02</span>
+          <div class="feature-mark">⌫</div>
+          <div class="feature-info">
+            <h3>Cleanup tools</h3>
+            <p>Review temporary files and make informed decisions about what can be cleared.</p>
+          </div>
+          <span class="feature-state">PLANNED</span>
+          <span class="row-arrow">↗</span>
+        </article>
+
+        <article class="feature-row reveal">
+          <span class="feature-no">03</span>
+          <div class="feature-mark">◉</div>
+          <div class="feature-info">
+            <h3>Windows controls</h3>
+            <p>Access supported system settings through a more direct, understandable interface.</p>
+          </div>
+          <span class="feature-state">PLANNED</span>
+          <span class="row-arrow">↗</span>
+        </article>
+
+        <article class="feature-row reveal">
+          <span class="feature-no">04</span>
+          <div class="feature-mark">▤</div>
+          <div class="feature-info">
+            <h3>One focused workspace</h3>
+            <p>A consistent home for the tools you actually came to use.</p>
+          </div>
+          <span class="feature-state">DESIGN GOAL</span>
+          <span class="row-arrow">↗</span>
+        </article>
+      </div>
+
+      <p class="fine-print">These are development goals. Features will be confirmed as they are implemented and tested.</p>
+    </section>
+
+    <section class="demo-section" aria-labelledby="demo-title">
+      <div class="demo-inner section-wrap">
+        <div class="demo-copy reveal">
+          <p class="eyebrow">02 / TAKE A LOOK AROUND</p>
+          <h2 id="demo-title">A SMALL<br><em>PREVIEW.</em></h2>
+          <p>This is an interactive website concept showing the direction of the app interface. It does not perform changes to your computer.</p>
+
+          <div class="demo-controls" role="tablist" aria-label="Preview screens">
+            <button class="demo-tab active" type="button" role="tab" aria-selected="true" data-view="overview">Overview</button>
+            <button class="demo-tab" type="button" role="tab" aria-selected="false" data-view="cleanup">Cleanup</button>
+            <button class="demo-tab" type="button" role="tab" aria-selected="false" data-view="settings">Controls</button>
+          </div>
         </div>
 
-        <div class="app-window">
-          <div class="app-titlebar">
-            <div class="app-brand"><span>O</span> ORION OPTIMIZED</div>
-            <div class="window-dots"><i></i><i></i><i></i></div>
+        <div class="app-demo reveal reveal-late">
+          <div class="demo-window-top">
+            <div class="demo-brand">
+              <img src="logo/orion-symbol.png" alt="">
+              <span>ORION <b>OPTIMIZED</b></span>
+            </div>
+            <div class="window-controls"><i></i><i></i><i></i></div>
           </div>
 
-          <div class="app-body">
-            <aside class="app-sidebar">
-              <span class="selected">Overview</span>
-              <span>Optimization</span>
-              <span>System tools</span>
-              <span>Settings</span>
+          <div class="demo-window-body">
+            <aside class="demo-sidebar">
+              <span class="sidebar-label">WORKSPACE</span>
+              <span class="sidebar-item selected" data-side="overview">◫ &nbsp; Overview</span>
+              <span class="sidebar-item" data-side="cleanup">⌫ &nbsp; Cleanup</span>
+              <span class="sidebar-item" data-side="settings">⚙ &nbsp; Controls</span>
+              <div class="sidebar-bottom">ORION / CONCEPT 01</div>
             </aside>
 
-            <div class="app-content">
-              <small>WELCOME TO ORION</small>
-              <h3>System overview</h3>
-              <p>Your system. One place.</p>
+            <div class="demo-screen">
+              <div class="screen-kicker" id="screen-kicker">WELCOME BACK</div>
+              <div class="screen-title" id="screen-title">System overview<span>.</span></div>
+              <p class="screen-desc" id="screen-desc">Your Windows setup, at a glance.</p>
 
-              <div class="app-preview-panel">
-                <div class="app-preview-icon">O</div>
-                <div>
-                  <strong>ORION OPTIMIZED</strong>
-                  <span>Product interface concept</span>
+              <div class="screen-content" id="screen-content">
+                <div class="demo-info-card">
+                  <small>DEVICE</small>
+                  <strong>Your PC</strong>
+                  <span>System information preview</span>
+                </div>
+                <div class="demo-info-card">
+                  <small>TOOLS</small>
+                  <strong>In one place</strong>
+                  <span>A clearer way to navigate</span>
+                </div>
+                <div class="demo-wide-card">
+                  <div>
+                    <small>ORION STATUS</small>
+                    <strong>Under development</strong>
+                  </div>
+                  <span class="status-pill">CONCEPT UI</span>
                 </div>
               </div>
 
-              <div class="fake-lines"><i></i><i></i><i></i></div>
+              <div class="screen-footer">
+                <span>PREVIEW ONLY</span>
+                <span>NO SYSTEM CHANGES</span>
+              </div>
             </div>
           </div>
-
-          <div class="app-bottom">
-            <span>DESIGN PREVIEW</span>
-            <span>ORION / 001</span>
-          </div>
         </div>
-
-        <div class="visual-caption">A FIRST LOOK AT THE ORION EXPERIENCE</div>
       </div>
     </section>
 
-    <div class="ticker">
-      <span>WINDOWS</span><i></i>
-      <span>SYSTEM CONTROL</span><i></i>
-      <span>BUILT WITH PURPOSE</span><i></i>
-      <span>ORION DIGITAL</span>
-    </div>
-
-    <section class="section features-section" id="features">
-      <div class="section-heading">
-        <div>
-          <div class="section-label">01 / WHAT WE'RE BUILDING</div>
-          <h2>TOOLS THAT<br><span>MAKE SENSE.</span></h2>
-        </div>
-        <p>
-          A focused collection of Windows utilities, designed around
-          clarity, control and a straightforward user experience.
-        </p>
+    <section class="performance section-wrap section-space" id="performance">
+      <div class="performance-top reveal">
+        <p class="eyebrow">03 / OUR APPROACH</p>
+        <span class="mono-note">NO FAIRY TALES. JUST SOFTWARE.</span>
       </div>
 
-      <div class="feature-list">
-        <article class="feature-item">
-          <span class="feature-number">01</span>
-          <div class="feature-symbol">↗</div>
-          <div class="feature-text">
-            <h3>System management</h3>
-            <p>A central place to access useful system information and supported controls.</p>
-          </div>
-          <span class="planned-label">PLANNED</span>
-        </article>
+      <h2 class="performance-title reveal">LESS HYPE.<br><em>MORE CONTROL.</em></h2>
 
-        <article class="feature-item">
-          <span class="feature-number">02</span>
-          <div class="feature-symbol">⌁</div>
-          <div class="feature-text">
-            <h3>System cleanup</h3>
-            <p>Tools designed to help identify and manage unnecessary temporary files.</p>
-          </div>
-          <span class="planned-label">PLANNED</span>
-        </article>
+      <div class="performance-bottom reveal">
+        <p>We aren't going to promise a specific FPS boost or claim your PC will become “200% faster”. Results depend on the machine, the workload and the changes made. We'll publish test details when there's something real to show.</p>
 
-        <article class="feature-item">
-          <span class="feature-number">03</span>
-          <div class="feature-symbol">◉</div>
-          <div class="feature-text">
-            <h3>Performance controls</h3>
-            <p>Clear access to supported Windows settings, with understandable actions.</p>
-          </div>
-          <span class="planned-label">PLANNED</span>
-        </article>
-
-        <article class="feature-item">
-          <span class="feature-number">04</span>
-          <div class="feature-symbol">▤</div>
-          <div class="feature-text">
-            <h3>A cleaner experience</h3>
-            <p>A straightforward interface that keeps useful tools easy to find.</p>
-          </div>
-          <span class="planned-label">DESIGN GOAL</span>
-        </article>
-      </div>
-
-      <p class="disclaimer">
-        Features shown are development goals, not a representation of currently available functionality.
-      </p>
-    </section>
-
-    <section class="performance-section section" id="performance">
-      <div class="performance-top">
-        <div class="section-label">02 / THE PHILOSOPHY</div>
-        <div class="performance-index">ORION — 002</div>
-      </div>
-
-      <h2>LESS NOISE.<br>MORE <span>CONTROL.</span></h2>
-
-      <div class="performance-bottom">
-        <p>
-          Performance software should be understandable. We want ORION
-          to make system maintenance easier to approach, without confusing
-          settings or exaggerated promises.
-        </p>
-
-        <div class="performance-points">
-          <div><span>01</span> Clear actions</div>
-          <div><span>02</span> Transparent controls</div>
-          <div><span>03</span> Purposeful tools</div>
+        <div class="principles">
+          <div><b>01</b><span>Explain the action</span></div>
+          <div><b>02</b><span>Keep control with you</span></div>
+          <div><b>03</b><span>Test before making claims</span></div>
         </div>
       </div>
 
-      <div class="performance-note">
-        <span class="status-dot"></span>
-        REAL-WORLD PERFORMANCE RESULTS WILL BE PUBLISHED AFTER TESTING.
+      <div class="red-rule">
+        <span></span>
+        PERFORMANCE CLAIMS WILL BE BACKED BY TESTING — OR THEY WON'T BE HERE.
       </div>
     </section>
 
-    <section class="section download-section" id="download">
-      <div class="section-label">03 / GET THE SOFTWARE</div>
-
-      <div class="download-panel">
-        <div class="download-topline">
-          <span>ORION OPTIMIZED / WINDOWS</span>
-          <span class="release-status"><i></i> IN DEVELOPMENT</span>
-        </div>
-
-        <div class="download-main">
-          <div class="download-logo">O</div>
-          <div>
-            <h2>YOUR SYSTEM.<br><span>YOUR ORION.</span></h2>
-            <p>The first public release is being prepared.</p>
-          </div>
-        </div>
-
-        <div class="download-details">
-          <div><small>PLATFORM</small><strong>Windows</strong></div>
-          <div><small>VERSION</small><strong>Not released</strong></div>
-          <div><small>REQUIREMENTS</small><strong>To be confirmed</strong></div>
-        </div>
-
-        <div class="download-bottom">
-          <span>THE OFFICIAL INSTALLER IS NOT AVAILABLE YET.</span>
-          <button class="button disabled-button" disabled>Coming soon</button>
-        </div>
+    <section class="download section-wrap section-space" id="download">
+      <div class="section-top reveal">
+        <p class="eyebrow">04 / GET ORION</p>
+        <p class="mono-note">OFFICIAL RELEASE INFORMATION</p>
       </div>
 
-      <p class="download-note">
-        When released, the verified installer will be published here.
-        Avoid unofficial copies or modified installers.
-      </p>
+      <div class="download-panel reveal">
+        <div class="download-orbit">
+          <img src="logo/orion-symbol.png" alt="ORION symbol">
+        </div>
+
+        <div class="download-copy">
+          <span class="release-tag"><i></i> IN DEVELOPMENT</span>
+          <h2>NOT READY.<br><em>NOT RUSHED.</em></h2>
+          <p>The installer isn't available yet. We'll put the official, tested release here when it's ready. No mystery downloads.</p>
+
+          <div class="release-meta">
+            <span><small>PLATFORM</small>Windows</span>
+            <span><small>VERSION</small>Not released</span>
+            <span><small>STATUS</small>In development</span>
+          </div>
+
+          <button class="button button-disabled" type="button" disabled>Download unavailable</button>
+        </div>
+
+        <div class="download-index">ORION<br>RELEASE<br>— 001</div>
+      </div>
     </section>
 
-    <section class="section faq-section" id="faq">
-      <div class="faq-intro">
-        <div class="section-label">04 / QUESTIONS & ANSWERS</div>
-        <h2>GOOD<br><span>QUESTIONS.</span></h2>
-        <p>Everything you need to know about ORION OPTIMIZED so far.</p>
+    <section class="faq section-wrap section-space" id="faq">
+      <div class="faq-heading reveal">
+        <p class="eyebrow">05 / FAQ</p>
+        <h2>FAIR<br><em>QUESTIONS.</em></h2>
+        <p>Here's what we can answer right now.</p>
       </div>
 
-      <div class="faq-list">
-        <details class="faq-item" open>
+      <div class="faq-list reveal">
+        <details>
           <summary>What is ORION OPTIMIZED?<span>+</span></summary>
-          <p>ORION OPTIMIZED is a Windows utility being developed by ORION DIGITAL. It aims to bring useful system management and optimization tools into one application.</p>
+          <p>A Windows utility in development by ORION DIGITAL, intended to bring useful system information and controls into one focused application.</p>
         </details>
-
-        <details class="faq-item">
-          <summary>Is it available to download?<span>+</span></summary>
-          <p>Not yet. The application is in development. The download section will be updated when a tested release is ready.</p>
+        <details>
+          <summary>Can I download it today?<span>+</span></summary>
+          <p>Not yet. The application is still being developed. The download button will become available when a release has been built and tested.</p>
         </details>
-
-        <details class="faq-item">
+        <details>
+          <summary>Will it increase my FPS?<span>+</span></summary>
+          <p>We won't promise universal FPS gains. Any performance claims will be based on repeatable testing and clearly explained conditions.</p>
+        </details>
+        <details>
           <summary>Which Windows versions will it support?<span>+</span></summary>
-          <p>Compatibility details will be confirmed and published before release.</p>
+          <p>Supported versions and system requirements will be published before the first release.</p>
         </details>
-
-        <details class="faq-item">
-          <summary>Will ORION be free?<span>+</span></summary>
-          <p>Pricing and licensing information have not been announced yet.</p>
-        </details>
-
-        <details class="faq-item">
-          <summary>Will it improve my FPS?<span>+</span></summary>
-          <p>We won't promise specific FPS gains. Any performance-related claims will be based on actual testing and published results.</p>
-        </details>
-
-        <details class="faq-item">
-          <summary>Where can I get the official installer?<span>+</span></summary>
-          <p>The official installer will be published in the download section of this website when the application is ready.</p>
+        <details>
+          <summary>Will it be free?<span>+</span></summary>
+          <p>Pricing and licensing have not been announced yet.</p>
         </details>
       </div>
     </section>
 
-    <section class="final-cta">
-      <div class="section-label">THE ORION EXPERIENCE</div>
-      <h2>TAKE BACK<br><span>CONTROL.</span></h2>
-      <p>One focused utility. A better way to manage your Windows experience.</p>
-      <a class="button primary-button" href="#download">Explore download <span>↑</span></a>
+    <section class="closing">
+      <div class="closing-inner reveal">
+        <img src="logo/orion-logo.png" alt="ORION OPTIMIZED" class="closing-logo">
+        <h2>TAKE<br><em>CONTROL.</em></h2>
+        <p>Your PC. Your settings. Your call.</p>
+        <a class="button button-red" href="#download">Follow the release <span>↑</span></a>
+      </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <a class="brand" href="#home">
-      <span class="brand-mark">O</span>
+  <footer class="site-footer">
+    <a class="footer-brand" href="#top">
+      <img src="logo/orion-symbol.png" alt="">
       <span>ORION <b>OPTIMIZED</b></span>
     </a>
-    <span class="copyright">© 2026 ORION DIGITAL</span>
-    <a href="#home" class="back-top">BACK TO TOP ↑</a>
+    <span>© 2026 ORION DIGITAL</span>
+    <a href="#top">BACK TO TOP ↑</a>
   </footer>
 </body>
 </html>
