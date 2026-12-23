@@ -1,108 +1,11 @@
 
-document.documentElement.classList.add("js");
+(() => {
+    "use strict";
 
-document.addEventListener("DOMContentLoaded", () => {
-    // FOOTER YEAR
-    const year = document.getElementById("year");
+    const $ = (selector, parent = document) => parent.querySelector(selector);
+    const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
 
-    if (year) {
-        year.textContent = new Date().getFullYear();
-    }
-
-    // MOBILE NAVIGATION
-    const menuToggle = document.querySelector(".menu-toggle");
-    const mainNav = document.querySelector(".main-nav");
-    const navLinks = document.querySelectorAll(".nav-link");
-
-    function closeMenu() {
-        if (!menuToggle || !mainNav) return;
-
-        mainNav.classList.remove("open");
-        menuToggle.setAttribute("aria-expanded", "false");
-    }
-
-    if (menuToggle && mainNav) {
-        menuToggle.addEventListener("click", () => {
-            const isOpen = mainNav.classList.toggle("open");
-
-            menuToggle.setAttribute(
-                "aria-expanded",
-                String(isOpen)
-            );
-        });
-
-        navLinks.forEach(link => {
-            link.addEventListener("click", closeMenu);
-        });
-
-        document.addEventListener("keydown", event => {
-            if (event.key === "Escape") {
-                closeMenu();
-            }
-        });
-    }
-
-    // NAVIGATION ACTIVE SECTION
-    const sections = document.querySelectorAll(
-        "main section[id]"
-    );
-
-    if ("IntersectionObserver" in window) {
-        const sectionObserver = new IntersectionObserver(
-            entries => {
-                entries.forEach(entry => {
-                    if (!entry.isIntersecting) return;
-
-                    const currentId = entry.target.id;
-
-                    navLinks.forEach(link => {
-                        const isActive =
-                            link.getAttribute("href") === `#${currentId}`;
-
-                        link.classList.toggle("active", isActive);
-                    });
-                });
-            },
-            {
-                rootMargin: "-35% 0px -55% 0px",
-                threshold: 0
-            }
-        );
-
-        sections.forEach(section => {
-            sectionObserver.observe(section);
-        });
-    }
-
-    // SCROLL REVEAL
-    const revealElements = document.querySelectorAll(".reveal");
-
-    if ("IntersectionObserver" in window) {
-        const revealObserver = new IntersectionObserver(
-            (entries, observer) => {
-                entries.forEach(entry => {
-                    if (!entry.isIntersecting) return;
-
-                    entry.target.classList.add("visible");
-                    observer.unobserve(entry.target);
-                });
-            },
-            {
-                threshold: 0.12
-            }
-        );
-
-        revealElements.forEach(element => {
-            revealObserver.observe(element);
-        });
-    } else {
-        revealElements.forEach(element => {
-            element.classList.add("visible");
-        });
-    }
-
-    // INTERACTIVE CONCEPT PREVIEW
-    const demoData = {
+    const views = {
         overview: {
             kicker: "YOUR SYSTEM",
             title: "Overview",
@@ -137,8 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         <span>Performance controls</span>
                         <span class="planned-pill">PLANNED</span>
                     </div>
-                </div>
-            `
+                </div>`
         },
 
         cleanup: {
@@ -149,7 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="demo-panel">
                     <div class="demo-panel-heading">
                         <span>CLEANUP TOOLS</span>
-                        <span class="panel-mark">02 / CLEAN</span>
+                        <span class="panel-mark">ORION / 02</span>
                     </div>
                     <div class="demo-quick-row">
                         <span>Temporary files</span>
@@ -164,19 +66,18 @@ document.addEventListener("DOMContentLoaded", () => {
                         <span class="planned-pill">PLANNED</span>
                     </div>
                 </div>
-                <div class="demo-stat-grid" style="margin-top:12px">
+                <div class="demo-stat-grid">
                     <div class="demo-stat">
                         <span>SCAN STATUS</span>
                         <strong class="red-text">Preview only</strong>
                         <small>No actual scan performed</small>
                     </div>
                     <div class="demo-stat">
-                        <span>AVAILABLE TOOLS</span>
+                        <span>TOOLS</span>
                         <strong>In development</strong>
                         <small>Not yet functional</small>
                     </div>
-                </div>
-            `
+                </div>`
         },
 
         settings: {
@@ -187,7 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="demo-panel">
                     <div class="demo-panel-heading">
                         <span>APPLICATION SETTINGS</span>
-                        <span class="panel-mark">03 / CONFIG</span>
+                        <span class="panel-mark">ORION / 03</span>
                     </div>
                     <div class="demo-quick-row">
                         <span>Appearance</span>
@@ -202,91 +103,183 @@ document.addEventListener("DOMContentLoaded", () => {
                         <span class="planned-pill">PLANNED</span>
                     </div>
                 </div>
-                <div class="demo-stat" style="margin-top:12px">
+                <div class="demo-stat">
                     <span>APPLICATION VERSION</span>
                     <strong class="red-text">Not released</strong>
                     <small>Version details will be announced later.</small>
-                </div>
-            `
+                </div>`
         }
     };
 
-    const tabs = document.querySelectorAll(".demo-tab");
-    const sidebarItems = document.querySelectorAll(".sidebar-item");
+    function updateDemo(viewName) {
+        const view = views[viewName];
 
-    const screenKicker = document.getElementById("screen-kicker");
-    const screenTitle = document.getElementById("screen-title");
-    const screenDesc = document.getElementById("screen-desc");
-    const screenContent = document.getElementById("screen-content");
+        if (!view) return;
 
-    function setDemoView(view) {
-        const data = demoData[view];
+        const kicker = $("#screen-kicker");
+        const title = $("#screen-title");
+        const description = $("#screen-desc");
+        const content = $("#screen-content");
 
-        if (!data || !screenKicker || !screenTitle ||
-            !screenDesc || !screenContent) {
-            return;
-        }
+        if (!kicker || !title || !description || !content) return;
 
-        screenKicker.textContent = data.kicker;
-        screenTitle.textContent = "";
-        
-        const titleText = document.createTextNode(
-            data.title
-        );
+        kicker.textContent = view.kicker;
+
+        title.replaceChildren(document.createTextNode(view.title));
 
         const titleDot = document.createElement("span");
         titleDot.textContent = ".";
+        title.appendChild(titleDot);
 
-        screenTitle.appendChild(titleText);
-        screenTitle.appendChild(titleDot);
+        description.textContent = view.description;
 
-        screenDesc.textContent = data.description;
+        // The templates above are fixed application-owned markup, not user input.
+        content.innerHTML = view.content;
 
-        // These templates are fixed application-owned strings.
-        screenContent.innerHTML = data.content;
+        $$("[data-side], [data-view]").forEach((button) => {
+            const selected =
+                button.dataset.side === viewName ||
+                button.dataset.view === viewName;
 
-        tabs.forEach(tab => {
-            tab.classList.toggle(
-                "active",
-                tab.dataset.view === view
-            );
-        });
-
-        sidebarItems.forEach(item => {
-            item.classList.toggle(
-                "active",
-                item.dataset.side === view
-            );
+            button.classList.toggle("active", selected);
+            button.setAttribute("aria-pressed", String(selected));
         });
     }
 
-    tabs.forEach(tab => {
-        tab.addEventListener("click", () => {
-            setDemoView(tab.dataset.view);
-        });
-    });
-
-    sidebarItems.forEach(item => {
-        item.addEventListener("click", () => {
-            setDemoView(item.dataset.side);
-        });
-    });
-
-    // FAQ: keep the accordion tidy.
-    const faqItems = document.querySelectorAll(".faq details");
-
-    faqItems.forEach(item => {
-        item.addEventListener("toggle", () => {
-            if (!item.open) return;
-
-            faqItems.forEach(otherItem => {
-                if (otherItem !== item) {
-                    otherItem.open = false;
-                }
+    function initializeDemo() {
+        $$("[data-side], [data-view]").forEach((button) => {
+            button.addEventListener("click", () => {
+                const viewName = button.dataset.side || button.dataset.view;
+                updateDemo(viewName);
             });
         });
-    });
 
-    // Make sure the default demo state is correct.
-    setDemoView("overview");
-});
+        updateDemo("overview");
+    }
+
+    function initializeMobileNavigation() {
+        const toggle = $(".menu-toggle");
+        const nav = $(".main-nav");
+
+        if (!toggle || !nav) return;
+
+        function closeMenu() {
+            nav.classList.remove("open");
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.setAttribute("aria-label", "Open navigation");
+        }
+
+        toggle.addEventListener("click", () => {
+            const isOpen = nav.classList.toggle("open");
+
+            toggle.setAttribute("aria-expanded", String(isOpen));
+            toggle.setAttribute(
+                "aria-label",
+                isOpen ? "Close navigation" : "Open navigation"
+            );
+        });
+
+        $$(".nav-link", nav).forEach((link) => {
+            link.addEventListener("click", closeMenu);
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") closeMenu();
+        });
+
+        document.addEventListener("click", (event) => {
+            if (!nav.contains(event.target) && !toggle.contains(event.target)) {
+                closeMenu();
+            }
+        });
+
+        window.addEventListener("resize", () => {
+            if (window.innerWidth > 768) closeMenu();
+        });
+    }
+
+    function initializeRevealAnimations() {
+        const elements = $$(".reveal");
+
+        if (!("IntersectionObserver" in window)) {
+            elements.forEach((element) => element.classList.add("visible"));
+            return;
+        }
+
+        const observer = new IntersectionObserver((entries, currentObserver) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+
+                entry.target.classList.add("visible");
+                currentObserver.unobserve(entry.target);
+            });
+        }, {
+            threshold: 0.12
+        });
+
+        elements.forEach((element) => observer.observe(element));
+    }
+
+    function initializeActiveNavigation() {
+        const links = $$(".nav-link");
+        const sections = $$(".hero[id], .features[id], .performance[id], .faq[id]");
+
+        if (!("IntersectionObserver" in window) || !links.length) return;
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+
+                links.forEach((link) => {
+                    const active = link.getAttribute("href") === `#${entry.target.id}`;
+                    link.classList.toggle("active", active);
+                });
+            });
+        }, {
+            rootMargin: "-35% 0px -55% 0px"
+        });
+
+        sections.forEach((section) => observer.observe(section));
+    }
+
+    function initializeFaq() {
+        const questions = $$(".faq-list details");
+
+        questions.forEach((question) => {
+            question.addEventListener("toggle", () => {
+                if (!question.open) return;
+
+                questions.forEach((otherQuestion) => {
+                    if (otherQuestion !== question) {
+                        otherQuestion.open = false;
+                    }
+                });
+            });
+        });
+    }
+
+    function initializeYear() {
+        const year = $("#year");
+
+        if (year) {
+            year.textContent = String(new Date().getFullYear());
+        }
+    }
+
+    function initialize() {
+        initializeYear();
+        initializeDemo();
+        initializeMobileNavigation();
+        initializeRevealAnimations();
+        initializeActiveNavigation();
+        initializeFaq();
+
+        document.documentElement.classList.add("js");
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initialize, { once: true });
+    } else {
+        initialize();
+    }
+})();
