@@ -632,3 +632,58 @@ body{
 .auth-dialog select,.auth-dialog textarea{width:100%;min-height:46px;padding:12px 13px;background:#090909;border:1px solid var(--line);color:var(--cream);font:12px var(--body);outline:none}
 .auth-dialog textarea{resize:vertical;min-height:120px;line-height:1.6}
 .auth-dialog select:focus,.auth-dialog textarea:focus{border-color:var(--red-light)}
+
+/* Rounded, confident CTA treatment with a single-pass reflective hover */
+.nav-cta,.button,.account-trigger,.auth-submit,.google-auth-button{
+  border-radius:999px;
+  font-weight:800;
+}
+.nav-cta,.button,.auth-submit,.google-auth-button{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  transform:translateZ(0);
+  transition:transform .24s cubic-bezier(.2,.75,.25,1),box-shadow .24s ease,background-color .24s ease,border-color .24s ease;
+}
+.nav-cta::after,.button::after,.auth-submit::after,.google-auth-button::after{
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset:-2px auto -2px -65%;
+  width:42%;
+  pointer-events:none;
+  transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),rgba(255,255,255,.06),transparent);
+  opacity:0;
+}
+.nav-cta>*,.button>*,.auth-submit>*,.google-auth-button>*{position:relative;z-index:2}
+.nav-cta:hover::after,.button:hover::after,.auth-submit:hover::after,.google-auth-button:hover::after{
+  opacity:1;
+  animation:orion-button-sheen .7s ease-out both;
+}
+@keyframes orion-button-sheen{
+  from{left:-65%}
+  to{left:135%}
+}
+.nav-cta:hover,.button:hover,.auth-submit:hover,.google-auth-button:hover{
+  transform:translateY(-3px);
+  box-shadow:0 12px 30px rgba(184,50,53,.22),0 1px 0 rgba(255,255,255,.22) inset;
+}
+.nav-cta{font-weight:800;letter-spacing:.25px}
+.button{font-weight:800;letter-spacing:.25px}
+.button-red{font-weight:800}
+.account-trigger{font-weight:800}
+.auth-submit{font-weight:900}
+.google-auth-button{
+  width:100%;min-height:47px;margin-top:8px;padding:0 16px;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  color:var(--cream);background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.025));
+  border:1px solid rgba(242,232,216,.22);font:800 12px var(--body);cursor:pointer;
+}
+.google-auth-button svg{width:17px;height:17px;flex:none}
+.google-auth-button:hover{border-color:rgba(255,255,255,.42);background:rgba(255,255,255,.09)}
+.google-auth-button:disabled{opacity:.6;cursor:wait;transform:none}
+@media(prefers-reduced-motion:reduce){
+  .nav-cta,.button,.auth-submit,.google-auth-button{transition:none!important}
+  .nav-cta::after,.button::after,.auth-submit::after,.google-auth-button::after{animation:none!important}
+}

@@ -34,6 +34,7 @@
     $("auth-switch").hidden = recovery;
     $("auth-switch").textContent = signup ? "Already have an account? Sign in" : "New to Orion? Create an account";
     $("auth-reset").hidden = signup || recovery;
+    if ($("auth-google")) $("auth-google").hidden = recovery;
     setStatus("");
   };
   const openAuth = (next = "signin") => {
@@ -141,6 +142,20 @@
       redirectTo: "https://narahcgg-wq.github.io/OrionOptimized/"
     });
     setStatus(error ? "Couldn't send a reset email. Check the address and try again." : "If an account exists for that email, a reset link is on its way.", error ? "error" : "success");
+  });
+
+  if ($("auth-google")) $("auth-google").addEventListener("click", async () => {
+    const button = $("auth-google");
+    button.disabled = true;
+    setStatus("Connecting to Google…");
+    const { error } = await client.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: "https://narahcgg-wq.github.io/OrionOptimized/" }
+    });
+    if (error) {
+      setStatus("Google sign-in isn't available yet. Please try email login.", "error");
+      button.disabled = false;
+    }
   });
 
   $("auth-form").addEventListener("submit", async (event) => {
