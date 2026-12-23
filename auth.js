@@ -1,0 +1,165 @@
+(() => {
+  "use strict";
+  const URL = "https://hbxlminrepyoulatkdyy.supabase.co";
+  const KEY = "sb_publishable_DhRtkgIJkf_IFXF1UAtrgA_QvW_8MKn";
+  const sdk = window.supabase;
+  if (!sdk?.createClient) return;
+  const client = sdk.createClient(URL, KEY, {
+    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+  });
+  window.orionSupabase = client;
+
+  const $ = (id) => document.getElementById(id);
+  const trigger = $("account-trigger");
+  const dropdown = $("account-dropdown");
+  const overlay = $("auth-overlay");
+  if (!trigger || !dropdown || !overlay) return;
+
+  let mode = "signin";
+  const setStatus = (message, type = "") => {
+    $("auth-status").textContent = message;
+    $("auth-status").className = "auth-status" + (type ? " is-" + type : "");
+  };
+  const setMode = (next) => {
+    mode = next;
+    const signup = mode === "signup";
+    $("auth-title").innerHTML = signup ? "JOIN THE<br><span>ORBIT.</span>" : "WELCOME<br><span>BACK.</span>";
+    $("auth-intro").textContent = signup ? "Create an Orion account with your email address." : "Sign in to your Orion account.";
+    $("auth-name").hidden = !signup;
+    $("auth-name-label").hidden = !signup;
+    $("auth-name").required = signup;
+    $("auth-password").autocomplete = signup ? "new-password" : "current-password";
+    $("auth-submit").innerHTML = signup ? "Create account <span>↗</span>" : "Sign in <span>↗</span>";
+    $("auth-switch").textContent = signup ? "Already have an account? Sign in" : "New to Orion? Create an account";
+    $("auth-reset").hidden = signup;
+    setStatus("");
+  };
+  const openAuth = (next = "signin") => {
+    dropdown.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+    setMode(next);
+    overlay.hidden = false;
+    document.body.style.overflow = "hidden";
+    window.setTimeout(() => (next === "signup" ? $("auth-name") : $("auth-email")).focus(), 20);
+  };
+  const closeAuth = () => {
+    overlay.hidden = true;
+    document.body.style.overflow = "";
+    $("auth-form").reset();
+    setStatus("");
+  };
+  const renderUser = async (session) => {
+    const user = session?.user || null;
+    const isAdmin = user?.app_metadata?.role === "admin";
+    trigger.innerHTML = user
+      ? (user.user_metadata?.display_name || user.email?.split("@")[0] || "Account") + ' <span aria-hidden="true">⌄</span>'
+      : 'Account <span aria-hidden="true">⌄</span>';
+    $("account-identity").textContent = user ? user.email : "Not signed in";
+    $("account-signin").hidden = !!user;
+    $("account-signup").hidden = !!user;
+    $("account-signout").hidden = !user;
+    $("account-admin").hidden = !isAdmin;
+    if (user) {
+      const profile = {
+        id: user.id,
+        display_name: String(user.user_metadata?.display_name || "").slice(0, 60) || null,
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await client.from("profiles").upsert(profile, { onConflict: "id" });
+      if (error) console.warn("Orion profile sync failed:", error.message);
+    }
+  };
+
+  trigger.addEventListener("click", () => {
+    const open = dropdown.hidden;
+    dropdown.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("click", (event) => {
+    if (!dropdown.contains(event.target) && !trigger.contains(event.target)) {
+      dropdown.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+    }
+  });
+  $("account-signin").addEventListener("click", () => openAuth("signin"));
+  $("account-signup").addEventListener("click", () => openAuth("signup"));
+  $("account-signout").addEventListener("click", async () => {
+    const { error } = await client.auth.signOut();
+    if (error) console.error("Sign out failed:", error.message);
+    dropdown.hidden = true;
+  });
+  $("auth-close").addEventListener("click", closeAuth);
+  overlay.addEventListener("click", (event) => { if (event.target === overlay) closeAuth(); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !overlay.hidden) closeAuth(); });
+  $("auth-switch").addEventListener("click", () => setMode(mode === "signin" ? "signup" : "signin"));
+
+  $("auth-reset").addEventListener("click", async () => {
+    const email = $("auth-email").value.trim().toLowerCase();
+    if (!email || !$("auth-email").checkValidity()) {
+      setStatus("Enter your account email first.", "error");
+      $("auth-email").focus();
+      return;
+    }
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + window.location.pathname
+    });
+    setStatus(error ? "Couldn't send a reset email. Check the address and try again." : "If an account exists for that email, a reset link is on its way.", error ? "error" : "success");
+  });
+
+  $("auth-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = $("auth-email").value.trim().toLowerCase();
+    const password = $("auth-password").value;
+    const submit = $("auth-submit");
+    if (!$("auth-email").checkValidity() || !$("auth-password").checkValidity()) {
+      $("auth-form").reportValidity();
+      return;
+    }
+    if (mode === "signup" && password.length < 12) {
+      setStatus("Use a password with at least 12 characters.", "error");
+      return;
+    }
+    submit.disabled = true;
+    setStatus(mode === "signup" ? "Creating your account…" : "Signing you in…");
+    try {
+      if (mode === "signup") {
+        const displayName = $("auth-name").value.trim();
+        if (!displayName) throw new Error("Enter a display name.");
+        const { data, error } = await client.auth.signUp({
+          email, password, options: { data: { display_name: displayName } }
+        });
+        if (error) throw error;
+        if (data.session) {
+          await renderUser(data.session);
+          closeAuth();
+        } else {
+          setStatus("Account created. Check your email to confirm your address, then sign in.", "success");
+          setMode("signin");
+        }
+      } else {
+        const { data, error } = await client.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await renderUser(data.session);
+        closeAuth();
+      }
+    } catch (error) {
+      const message = error?.message || "";
+      setStatus(/already registered|already exists/i.test(message)
+        ? "An account already exists for this email. Sign in instead."
+        : /invalid login credentials/i.test(message)
+          ? "Email or password is incorrect."
+          : message, "error");
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  client.auth.onAuthStateChange((_event, session) => {
+    renderUser(session);
+  });
+  client.auth.getSession().then(({ data, error }) => {
+    if (error) console.warn("Orion session restore failed:", error.message);
+    renderUser(data?.session || null);
+  });
+  setMode("signin");
+})();
