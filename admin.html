@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="robots" content="noindex,nofollow">
+  <title>ORION / ADMIN</title>
+  <link rel="icon" type="image/png" href="./assets/orion-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css?v=12">
+  <link rel="stylesheet" href="./admin.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" defer></script>
+  <script src="./auth.js?v=1" defer></script>
+  <script src="./admin.js?v=1" defer></script>
+</head>
+<body class="admin-page">
+  <header class="header admin-header">
+    <a class="brand" href="./index.html"><img src="./assets/orion-symbol.png" alt=""><span>ORION<span class="red">.</span></span></a>
+    <div class="admin-header-right"><span class="admin-label">CONTROL ROOM / 001</span><div class="account-menu" id="account-menu">
+      <button class="account-trigger" id="account-trigger" type="button" aria-expanded="false" aria-controls="account-dropdown">Account <span aria-hidden="true">⌄</span></button>
+      <div class="account-dropdown" id="account-dropdown" hidden>
+        <p class="account-identity" id="account-identity">Not signed in</p>
+        <button type="button" class="account-action" id="account-signin">Sign in</button>
+        <button type="button" class="account-action" id="account-signup">Create account</button>
+        <a class="account-action" id="account-admin" href="./admin.html" hidden>Admin panel ↗</a>
+        <button type="button" class="account-action" id="account-signout" hidden>Sign out</button>
+      </div>
+    </div></div>
+  </header>
+  <main class="admin-main">
+    <div class="admin-heading"><div><p class="eyebrow">ORION OPTIMIZED / ADMINISTRATION</p><h1>CONTROL<br><span>ROOM.</span></h1><p class="admin-subtitle">Manage releases, feedback, accounts and launch registrations.</p></div><a class="button button-quiet" href="./index.html">← Public website</a></div>
+    <div id="admin-gate" class="admin-gate" role="status">Verifying administrator access…</div>
+    <section id="admin-app" hidden>
+      <div class="admin-stats">
+        <article class="admin-stat"><span>WAITLIST</span><strong id="stat-waitlist">—</strong><small>Launch registrations</small></article>
+        <article class="admin-stat"><span>ACCOUNTS</span><strong id="stat-users">—</strong><small>Registered profiles</small></article>
+        <article class="admin-stat"><span>FEEDBACK</span><strong id="stat-feedback">—</strong><small>All submissions</small></article>
+        <article class="admin-stat"><span>RELEASES</span><strong id="stat-releases">—</strong><small>Published / draft</small></article>
+      </div>
+      <nav class="admin-tabs" aria-label="Admin sections">
+        <button class="admin-tab active" data-tab="overview">Overview</button>
+        <button class="admin-tab" data-tab="releases">Releases</button>
+        <button class="admin-tab" data-tab="feedback">Feedback</button>
+        <button class="admin-tab" data-tab="waitlist">Waitlist</button>
+        <button class="admin-tab" data-tab="users">Accounts</button>
+      </nav>
+      <section class="admin-panel active" id="panel-overview">
+        <div class="admin-panel-head"><div><p class="eyebrow">SYSTEM STATUS</p><h2>OVERVIEW.</h2></div><button class="admin-secondary" id="refresh-dashboard">Refresh data ↻</button></div>
+        <div class="admin-overview-grid"><article class="admin-card"><h3>Release management</h3><p>Create a Windows release, keep it as a draft, or publish it to the public download section.</p><button class="admin-secondary" data-jump="releases">Manage releases ↗</button></article><article class="admin-card"><h3>Community inbox</h3><p>Review feedback submitted by signed-in users and update its status.</p><button class="admin-secondary" data-jump="feedback">Open feedback ↗</button></article><article class="admin-card"><h3>Launch audience</h3><p>View registered launch emails. This list is private to administrators.</p><button class="admin-secondary" data-jump="waitlist">View waitlist ↗</button></article></div>
+        <p class="admin-note" id="admin-last-updated">Data not loaded yet.</p>
+      </section>
+      <section class="admin-panel" id="panel-releases" hidden>
+        <div class="admin-panel-head"><div><p class="eyebrow">DISTRIBUTION</p><h2>RELEASES.</h2></div></div>
+        <form class="admin-card release-form" id="release-form">
+          <h3>Create a release</h3>
+          <div class="admin-form-grid"><label>Version<input name="version" required maxlength="40" placeholder="1.0.0"></label><label>Title<input name="title" required maxlength="120" placeholder="Orion Optimized 1.0"></label><label class="wide">Release notes<textarea name="release_notes" required minlength="3" maxlength="5000" rows="4" placeholder="What's new in this release?"></textarea></label><label class="wide">Windows installer URL<input name="download_url" type="url" placeholder="https://…"></label></div>
+          <label class="admin-check"><input name="publish" type="checkbox"> Publish immediately (requires a valid HTTPS installer URL)</label>
+          <button class="button button-red" id="release-submit" type="submit">Save release <span>↗</span></button><p class="admin-message" id="release-message" role="status"></p>
+        </form>
+        <div class="admin-list" id="release-list"><p class="admin-note">Loading releases…</p></div>
+      </section>
+      <section class="admin-panel" id="panel-feedback" hidden>
+        <div class="admin-panel-head"><div><p class="eyebrow">COMMUNITY</p><h2>FEEDBACK.</h2></div></div>
+        <div class="admin-list" id="feedback-list"><p class="admin-note">Loading feedback…</p></div>
+      </section>
+      <section class="admin-panel" id="panel-waitlist" hidden>
+        <div class="admin-panel-head"><div><p class="eyebrow">LAUNCH AUDIENCE</p><h2>WAITLIST.</h2></div><button class="admin-secondary" id="export-waitlist">Export CSV ↓</button></div>
+        <div class="admin-list" id="waitlist-list"><p class="admin-note">Loading registrations…</p></div>
+      </section>
+      <section class="admin-panel" id="panel-users" hidden>
+        <div class="admin-panel-head"><div><p class="eyebrow">IDENTITIES</p><h2>ACCOUNTS.</h2></div></div>
+        <div class="admin-list" id="users-list"><p class="admin-note">Loading accounts…</p></div>
+        <p class="admin-note">Email addresses and authentication credentials are not exposed by this dashboard.</p>
+      </section>
+    </section>
+  </main>
+  <footer class="admin-footer"><span>ORION OPTIMIZED / PRIVATE ADMIN AREA</span><a href="./index.html">RETURN TO WEBSITE ↑</a></footer>
+  <div class="auth-overlay" id="auth-overlay" hidden>
+    <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <button class="auth-close" id="auth-close" type="button" aria-label="Close">×</button>
+      <p class="eyebrow">ORION ACCOUNT</p><h2 id="auth-title">WELCOME<br><span>BACK.</span></h2>
+      <p class="auth-intro" id="auth-intro">Sign in to your Orion account.</p>
+      <form id="auth-form" novalidate>
+        <label for="auth-name" id="auth-name-label" hidden>Display name</label><input id="auth-name" name="name" type="text" maxlength="60" autocomplete="name" placeholder="Your name" hidden>
+        <label for="auth-email">Email address</label><input id="auth-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+        <label for="auth-password">Password</label><input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" placeholder="At least 12 characters" required>
+        <button class="button button-red auth-submit" id="auth-submit" type="submit">Sign in <span>↗</span></button><p class="auth-status" id="auth-status" role="status" aria-live="polite"></p>
+      </form>
+      <button class="auth-switch" id="auth-switch" type="button">New to Orion? Create an account</button><button class="auth-reset" id="auth-reset" type="button">Forgot password?</button>
+    </section>
+  </div>
+</body>
+</html>
