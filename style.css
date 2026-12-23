@@ -648,7 +648,7 @@ body{
 .nav-cta::after,.button::after,.auth-submit::after,.google-auth-button::after{
   content:"";
   position:absolute;
-  z-index:-1;
+  z-index:1;
   inset:-2px auto -2px -65%;
   width:42%;
   pointer-events:none;
@@ -656,6 +656,7 @@ body{
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),rgba(255,255,255,.06),transparent);
   opacity:0;
 }
+.nav-cta>*,.button>*,.auth-submit>*,.google-auth-button>*{position:relative;z-index:2}
 .nav-cta:hover::after,.button:hover::after,.auth-submit:hover::after,.google-auth-button:hover::after{
   opacity:1;
   animation:orion-button-sheen .7s ease-out both;
