@@ -35,7 +35,7 @@
       await loadReleases();
     } catch (error) {
       token = ""; sessionStorage.removeItem("orion_admin_token"); setSignedIn(false);
-      say("login-message", error.message + ". Sign in again.", "error");
+      say("login-message", error.message + ". Authorize access again.", "error");
     }
   }
   async function githubDeviceLogin() {
@@ -51,7 +51,7 @@
         body: new URLSearchParams({ client_id: cfg.clientId, scope: "public_repo" })
       });
       const data = await response.json();
-      if (!response.ok || !data.device_code) throw new Error(data.error_description || data.error || "Could not start GitHub sign-in.");
+      if (!response.ok || !data.device_code) throw new Error(data.error_description || data.error || "Could not start GitHub authorization.");
       $("device-code").textContent = data.user_code;
       $("device-box").hidden = false;
       window.open(data.verification_uri || "https://github.com/login/device", "_blank", "noopener");
@@ -69,7 +69,7 @@
         if (result.access_token) {
           token = result.access_token;
           sessionStorage.setItem("orion_admin_token", token);
-          say("device-status", "GitHub connected.", "success");
+          say("device-status", "Repository access authorized.", "success");
           await verifySession(); return;
         }
         if (result.error === "authorization_pending") continue;
@@ -153,7 +153,7 @@
   $("github-login").addEventListener("click", githubDeviceLogin);
   $("logout").addEventListener("click", () => {
     token = ""; user = null; sessionStorage.removeItem("orion_admin_token"); setSignedIn(false);
-    $("device-box").hidden = true; say("login-message", "Signed out.");
+    $("device-box").hidden = true; say("login-message", "GitHub access disconnected.");
   });
   $("release-form").addEventListener("submit", publishRelease);
   $("refresh-releases").addEventListener("click", () => loadReleases().catch(error => say("upload-message", error.message, "error")));
