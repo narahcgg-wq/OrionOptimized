@@ -1,65 +1,63 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#090909">
-  <meta name="robots" content="noindex,nofollow">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090909"><meta name="robots" content="noindex,nofollow">
   <title>ORION / CONTROL ROOM</title>
   <link rel="icon" type="image/png" href="../assets/orion-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../style.css?v=17">
-  <link rel="stylesheet" href="./admin.css?v=2">
+  <link rel="stylesheet" href="../style.css?v=17"><link rel="stylesheet" href="./admin.css?v=3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" defer></script>
-  <script src="./config.js?v=2" defer></script>
-  <script src="./admin.js" defer></script>
+  <script src="./config.js?v=3" defer></script><script src="./admin.js?v=3" defer></script>
 </head>
 <body class="admin-page">
-  <header class="header admin-header">
-    <a class="brand" href="../"><img src="../assets/orion-symbol.png" alt=""><span>ORION<span class="red">.</span></span></a>
-    <div class="admin-header-right"><span class="admin-label">CONTROL ROOM / PRIVATE</span><button class="admin-secondary" id="logout" hidden>Sign out</button></div>
-  </header>
-  <main class="admin-main">
-    <div class="admin-heading"><div><p class="eyebrow">ORION OPTIMIZED / ADMINISTRATION</p><h1>CONTROL<br><span>ROOM.</span></h1><p class="admin-subtitle">Manage the official Windows installer, published releases and website tools.</p></div><a class="button button-quiet" href="../">← Public website</a></div>
-    <section class="admin-login-card" id="login-card">
-      <p class="eyebrow">RESTRICTED ACCESS</p><h2>ADMIN<br><span>SIGN IN.</span></h2>
-      <p class="admin-login-copy">Private administrator access. Public website visitors do not need an account.</p>
-      <form id="admin-login-form" class="admin-auth-form">
-        <label>Email<input name="email" type="email" autocomplete="username" required value="narahc.gg@gmail.com"></label>
-        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
-        <button class="button button-red" id="admin-login-button" type="submit">Sign in <span>↗</span></button>
-      </form>
-      <p class="admin-note">Use the administrator account created in the Orion Supabase Auth project.</p>
-      <p class="admin-message" id="login-message" role="status" aria-live="polite"></p>
-    </section>
-    <section id="admin-app" hidden>
-      <div class="admin-welcome"><div><p class="eyebrow">AUTHENTICATED SESSION</p><h2 id="github-user">ADMIN.</h2></div><span class="admin-badge" id="admin-auth-badge">ADMIN SESSION</span></div>
-      <div class="admin-connect-row"><div><p class="eyebrow">RELEASE PUBLISHING</p><p class="admin-note">Connect the authorized GitHub account once to upload installers and publish releases.</p></div><button class="admin-secondary" id="github-login">Connect GitHub</button></div><div class="device-box" id="device-box" hidden><p>Enter this one-time code on GitHub:</p><strong id="device-code">----</strong><a id="device-link" href="https://github.com/login/device" target="_blank" rel="noopener noreferrer">Open GitHub device login ↗</a><small id="device-status">Waiting for authorization…</small></div><div class="admin-stats">
-        <article class="admin-stat"><span>PUBLISHED RELEASES</span><strong id="release-count">—</strong><small>Official GitHub releases</small></article>
-        <article class="admin-stat"><span>LATEST VERSION</span><strong id="latest-version">—</strong><small>Current public installer</small></article>
-      </div>
-      <section class="admin-panel active">
-        <div class="admin-panel-head"><div><p class="eyebrow">DISTRIBUTION</p><h2>INSTALLER MANAGER.</h2></div><button class="admin-secondary" id="refresh-releases">Refresh ↻</button></div>
-        <form class="admin-card release-form" id="release-form">
-          <h3>Publish a Windows release</h3>
+<header class="header admin-header">
+  <a class="brand" href="../"><img src="../assets/orion-symbol.png" alt=""><span>ORION<span class="red">.</span></span></a>
+  <div class="admin-header-right"><span class="admin-label">PRIVATE SYSTEM / 001</span><span class="session-indicator" id="session-indicator"><i></i> SECURE SESSION</span><button class="admin-secondary" id="logout" hidden>Sign out ↗</button></div>
+</header>
+<main class="admin-main">
+  <section class="admin-hero"><div><p class="eyebrow">ORION OPTIMIZED / ADMINISTRATION</p><h1>CONTROL<br><span>ROOM.</span></h1><p class="admin-subtitle">One place to manage builds, releases and the public download experience.</p></div><a class="admin-back" href="../">← View public site</a><div class="hero-index"><span>PRIVATE ACCESS</span><span>RELEASE OPERATIONS</span><span>ORION / 001</span></div></section>
+  <section class="login-shell" id="login-card">
+    <div class="login-aside"><p class="eyebrow">01 / AUTHENTICATION</p><div class="login-mark">O<span>.</span></div><h2>OWNER<br>ACCESS.</h2><p>This control room is private. Sign in with the authorized Orion administrator account.</p><div class="login-foot">ENCRYPTED AUTH SESSION <span>●</span></div></div>
+    <div class="login-content"><p class="eyebrow">WELCOME BACK</p><h2>Sign in<span>.</span></h2><form id="admin-login-form" class="admin-auth-form">
+      <label>Email address<input name="email" type="email" autocomplete="username" required value="narahc.gg@gmail.com"></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="button button-red" id="admin-login-button" type="submit">Enter control room <span>↗</span></button>
+    </form><p class="admin-message" id="login-message" role="status" aria-live="polite"></p><p class="login-help">Access is managed through Orion's Supabase administrator account.</p></div>
+  </section>
+  <section id="admin-app" hidden>
+    <div class="dashboard-top"><div><p class="eyebrow">02 / OVERVIEW</p><h2>GOOD TO HAVE YOU BACK<span>.</span></h2><p class="admin-subtitle">Signed in as <strong id="admin-email">ADMIN</strong></p></div><div class="live-pill"><i></i> ALL SYSTEMS READY</div></div>
+    <div class="overview-grid">
+      <article class="overview-card overview-primary"><div class="card-top"><span>RELEASE CHANNEL</span><span class="card-index">01</span></div><div class="overview-value" id="latest-version">—</div><p>Latest published version</p><div class="card-bottom"><span id="latest-date">Checking release channel…</span><span class="status-dot"></span></div></article>
+      <article class="overview-card"><div class="card-top"><span>RELEASES</span><span class="card-index">02</span></div><div class="overview-value" id="release-count">—</div><p>Published on GitHub</p><div class="card-bottom"><span>ORION / RELEASES</span><span>↗</span></div></article>
+      <article class="overview-card"><div class="card-top"><span>REPOSITORY</span><span class="card-index">03</span></div><div class="overview-value repo-value">CONNECTED</div><p>OrionOptimized · main</p><div class="card-bottom"><span>GITHUB RELEASE STORAGE</span><span class="status-dot"></span></div></article>
+    </div>
+    <div class="workspace-grid">
+      <section class="workspace-main">
+        <div class="section-heading"><div><p class="eyebrow">03 / DISTRIBUTION</p><h2>PUBLISH A BUILD<span>.</span></h2><p>Choose your Windows installer and publish it to the official Orion repository.</p></div><span class="section-number">01 — UPLOAD</span></div>
+        <form class="publish-card" id="release-form">
+          <div class="publish-card-head"><div class="file-symbol">EXE</div><div><h3>Windows installer</h3><p>GitHub Release asset · Official distribution</p></div><span class="secure-tag"><i></i> PRIVATE UPLOAD</span></div>
           <div class="admin-form-grid">
-            <label>Version / tag<input name="tag" required maxlength="40" placeholder="v1.0.0" pattern="[A-Za-z0-9._-]+"></label>
-            <label>Release title<input name="title" required maxlength="120" placeholder="Orion Optimized 1.0"></label>
-            <label class="wide">Release notes<textarea name="body" rows="5" maxlength="10000" placeholder="What's new in this release?"></textarea></label>
-            <label class="wide">Windows installer (.exe)<input name="installer" type="file" accept=".exe,application/vnd.microsoft.portable-executable" required></label>
+            <label>VERSION / TAG<input name="tag" required maxlength="40" placeholder="v1.0.0" pattern="[A-Za-z0-9._-]+"></label>
+            <label>RELEASE TITLE<input name="title" required maxlength="120" placeholder="Orion Optimized 1.0"></label>
+            <label class="wide">RELEASE NOTES<textarea name="body" rows="4" maxlength="10000" placeholder="What's new in this build?"></textarea></label>
           </div>
-          <p class="admin-note">Publishing creates a GitHub Release and uploads the selected EXE as its installer asset. The public website automatically displays the latest published EXE.</p>
-          <button class="button button-red" id="publish-release" type="submit">Upload & publish release <span>↗</span></button>
+          <label class="file-drop" id="file-drop" for="installer-input"><input id="installer-input" name="installer" type="file" accept=".exe,application/vnd.microsoft.portable-executable" required><span class="file-icon">↑</span><strong id="file-name">Choose your .EXE installer</strong><small id="file-meta">Browse files or drag one here · Windows executable only</small><span class="browse-label">BROWSE FILES ↗</span></label>
+          <div class="upload-progress" id="upload-track" hidden><div><span id="upload-status">UPLOADING TO GITHUB</span><strong id="upload-percent">0%</strong></div><i><b id="upload-progress"></b></i></div>
+          <div class="publish-footer"><p>Publishing creates a draft release, uploads the selected file, then makes it public. The website's download section updates automatically.</p><button class="button button-red" id="publish-release" type="submit">Publish release <span>↗</span></button></div>
           <p class="admin-message" id="upload-message" role="status" aria-live="polite"></p>
-          <div class="upload-track" id="upload-track" hidden><i id="upload-progress"></i></div>
         </form>
-        <section class="admin-card ai-copilot"><div class="admin-panel-head"><div><p class="eyebrow">ORION INTELLIGENCE</p><h2>ADMIN COPILOT.</h2></div><span class="admin-badge">AI SETUP REQUIRED</span></div><p class="admin-note">The Copilot panel is reserved for website operations, release-note drafting and content assistance. It will activate after a server-side AI provider key and protected function are configured. No AI key is exposed in this website.</p><p class="admin-message" id="copilot-status" role="status">AI provider is not configured yet.</p></section><div class="admin-panel-head release-list-head"><div><p class="eyebrow">VERSION CONTROL</p><h2>RELEASE HISTORY.</h2></div></div>
-        <div class="admin-list" id="release-list"><p class="admin-note">Loading releases…</p></div>
+        <div class="section-heading history-heading"><div><p class="eyebrow">04 / VERSION CONTROL</p><h2>RELEASE HISTORY<span>.</span></h2><p>Every official build published to the Orion channel.</p></div><button class="admin-secondary" id="refresh-releases">Refresh ↻</button></div>
+        <div class="release-list" id="release-list"><div class="empty-state">Loading release history…</div></div>
       </section>
-    </section>
-  </main>
-  <footer class="admin-footer"><span>ORION OPTIMIZED / PRIVATE ADMIN AREA</span><a href="../">RETURN TO WEBSITE ↑</a></footer>
-</body>
-</html>
+      <aside class="workspace-side">
+        <section class="side-card"><p class="eyebrow">SYSTEM STATUS / 01</p><h3>Publishing<br>infrastructure.</h3><div class="system-line"><span>Admin authentication</span><b class="good">ACTIVE</b></div><div class="system-line"><span>GitHub repository</span><b class="good">LINKED</b></div><div class="system-line"><span>Public release feed</span><b class="good">LIVE</b></div><div class="system-line"><span>AI Copilot</span><b class="muted-status">NOT CONFIGURED</b></div></section>
+        <section class="side-card side-note"><div class="note-icon">↗</div><p class="eyebrow">HOW PUBLISHING WORKS</p><h3>One upload.<br>Everywhere.</h3><p>Your installer is stored as an asset on a GitHub Release in the OrionOptimized repository. Once published, the public website detects the newest EXE automatically.</p><a href="https://github.com/narahcgg-wq/OrionOptimized/releases" target="_blank" rel="noopener noreferrer">OPEN RELEASE REPOSITORY ↗</a></section>
+        <section class="side-card"><p class="eyebrow">ADMIN COPILOT</p><h3>Intelligence layer.</h3><p class="side-copy">Reserved for release-note drafting and operational assistance. AI will remain disabled until a protected provider is configured.</p><span class="coming-soon">COMING LATER</span></section>
+      </aside>
+    </div>
+  </section>
+</main>
+<footer class="admin-footer"><span>ORION OPTIMIZED / CONTROL ROOM</span><span>PRIVATE ADMINISTRATION · <a href="../">BACK TO WEBSITE ↑</a></span></footer>
+</body></html>
