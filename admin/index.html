@@ -26,7 +26,7 @@
       <p class="eyebrow">RESTRICTED ACCESS</p><h2>GITHUB<br><span>AUTHENTICATION.</span></h2>
       <p class="admin-login-copy">Authorize this control room to publish releases to the Orion GitHub repository. This grants repository access only; it does not create or use a GitHub-powered Orion admin account.</p>
       <button class="button button-red" id="github-login">Authorize GitHub access <span>↗</span></button>
-      <div class="device-box" id="device-box" hidden><p>Enter this one-time code on GitHub:</p><strong id="device-code">----</strong><a id="device-link" href="https://github.com/login/device" target="_blank" rel="noopener noreferrer">Open GitHub device login ↗</a><small id="device-status">Waiting for authorization…</small></div>
+      <div class="device-box" id="device-box" hidden><p>Enter this one-time code on GitHub:</p><strong id="device-code" class="device-code" aria-label="GitHub device code">----</strong><button class="admin-secondary device-copy" id="copy-device-code" type="button">Copy code</button><a id="device-link" href="https://github.com/login/device" target="_blank" rel="noopener noreferrer">Open GitHub device login ↗</a><small id="device-status">Waiting for authorization…</small></div>
       <p class="admin-message" id="login-message" role="status" aria-live="polite"></p>
     </section>
     <section id="admin-app" hidden>
