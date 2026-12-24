@@ -10,33 +10,31 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=13">
-  <link rel="stylesheet" href="./admin.css?v=1">
+  <link rel="stylesheet" href="./style.css?v=15">
+  <link rel="stylesheet" href="./admin.css?v=2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" defer></script>
-  <script src="./auth.js?v=4" defer></script>
-  <script src="./admin.js?v=1" defer></script>
+  <script src="./admin.js?v=2" defer></script>
 </head>
 <body class="admin-page">
   <header class="header admin-header">
     <a class="brand" href="./index.html"><img src="./assets/orion-symbol.png" alt=""><span>ORION<span class="red">.</span></span></a>
-    <div class="admin-header-right"><span class="admin-label">CONTROL ROOM / 001</span><div class="account-menu" id="account-menu">
-      <button class="account-trigger" id="account-trigger" type="button" aria-expanded="false" aria-controls="account-dropdown">Account <span aria-hidden="true">⌄</span></button>
-      <div class="account-dropdown" id="account-dropdown" hidden>
-        <p class="account-identity" id="account-identity">Not signed in</p>
-        <button type="button" class="account-action" id="account-signin">Sign in</button>
-        <button type="button" class="account-action" id="account-signup">Create account</button>
-        <a class="account-action" id="account-admin" href="./admin.html" hidden>Admin panel ↗</a>
-        <button type="button" class="account-action" id="account-signout" hidden>Sign out</button>
-      </div>
-    </div></div>
+    <div class="admin-header-right"><span class="admin-label">CONTROL ROOM / 001</span><button class="admin-secondary" id="admin-signout" type="button" hidden>Sign out</button></div>
   </header>
   <main class="admin-main">
-    <div class="admin-heading"><div><p class="eyebrow">ORION OPTIMIZED / ADMINISTRATION</p><h1>CONTROL<br><span>ROOM.</span></h1><p class="admin-subtitle">Manage releases, feedback, accounts and launch registrations.</p></div><a class="button button-quiet" href="./index.html">← Public website</a></div>
-    <div id="admin-gate" class="admin-gate" role="status">Verifying administrator access…</div>
+    <div class="admin-heading"><div><p class="eyebrow">ORION OPTIMIZED / ADMINISTRATION</p><h1>CONTROL<br><span>ROOM.</span></h1><p class="admin-subtitle">Manage releases, feedback and launch registrations.</p></div><a class="button button-quiet" href="./index.html">← Public website</a></div>
+    <section id="admin-gate" class="admin-login-card" aria-labelledby="admin-login-title">
+      <p class="eyebrow">RESTRICTED ACCESS</p><h2 id="admin-login-title">ADMIN<br><span>LOGIN.</span></h2>
+      <p class="admin-login-copy">Sign in with your authorized administrator credentials.</p>
+      <form id="admin-login-form" class="admin-login-form">
+        <label for="admin-email">Email address</label><input id="admin-email" name="email" type="email" autocomplete="username" required maxlength="254" placeholder="admin@example.com">
+        <label for="admin-password">Password</label><input id="admin-password" name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Your admin password">
+        <button class="button button-red" id="admin-login-submit" type="submit">Sign in <span>↗</span></button>
+        <p class="admin-message" id="admin-login-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
     <section id="admin-app" hidden>
       <div class="admin-stats">
         <article class="admin-stat"><span>WAITLIST</span><strong id="stat-waitlist">—</strong><small>Launch registrations</small></article>
-        <article class="admin-stat"><span>ACCOUNTS</span><strong id="stat-users">—</strong><small>Registered profiles</small></article>
         <article class="admin-stat"><span>FEEDBACK</span><strong id="stat-feedback">—</strong><small>All submissions</small></article>
         <article class="admin-stat"><span>RELEASES</span><strong id="stat-releases">—</strong><small>Published / draft</small></article>
       </div>
@@ -45,7 +43,6 @@
         <button class="admin-tab" data-tab="releases">Releases</button>
         <button class="admin-tab" data-tab="feedback">Feedback</button>
         <button class="admin-tab" data-tab="waitlist">Waitlist</button>
-        <button class="admin-tab" data-tab="users">Accounts</button>
       </nav>
       <section class="admin-panel active" id="panel-overview">
         <div class="admin-panel-head"><div><p class="eyebrow">SYSTEM STATUS</p><h2>OVERVIEW.</h2></div><button class="admin-secondary" id="refresh-dashboard">Refresh data ↻</button></div>
@@ -70,28 +67,8 @@
         <div class="admin-panel-head"><div><p class="eyebrow">LAUNCH AUDIENCE</p><h2>WAITLIST.</h2></div><button class="admin-secondary" id="export-waitlist">Export CSV ↓</button></div>
         <div class="admin-list" id="waitlist-list"><p class="admin-note">Loading registrations…</p></div>
       </section>
-      <section class="admin-panel" id="panel-users" hidden>
-        <div class="admin-panel-head"><div><p class="eyebrow">IDENTITIES</p><h2>ACCOUNTS.</h2></div></div>
-        <div class="admin-list" id="users-list"><p class="admin-note">Loading accounts…</p></div>
-        <p class="admin-note">Email addresses and authentication credentials are not exposed by this dashboard.</p>
-      </section>
     </section>
   </main>
   <footer class="admin-footer"><span>ORION OPTIMIZED / PRIVATE ADMIN AREA</span><a href="./index.html">RETURN TO WEBSITE ↑</a></footer>
-  <div class="auth-overlay" id="auth-overlay" hidden>
-    <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-      <button class="auth-close" id="auth-close" type="button" aria-label="Close">×</button>
-      <p class="eyebrow">ORION ACCOUNT</p><h2 id="auth-title">WELCOME<br><span>BACK.</span></h2>
-      <p class="auth-intro" id="auth-intro">Sign in to your Orion account.</p>
-      <form id="auth-form" novalidate>
-        <label for="auth-name" id="auth-name-label" hidden>Display name</label><input id="auth-name" name="name" type="text" maxlength="60" autocomplete="name" placeholder="Your name" hidden>
-        <label for="auth-email">Email address</label><input id="auth-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
-        <label for="auth-password">Password</label><input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" placeholder="At least 12 characters" required>
-        <button class="button button-red auth-submit" id="auth-submit" type="submit">Sign in <span>↗</span></button><p class="auth-status" id="auth-status" role="status" aria-live="polite"></p>
-      </form>
-            <button class="google-auth-button" id="auth-google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.45 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.93c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.42 37.97 46.98 31.9 46.98 24.55Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.54 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.88 2.3-8.18 2.3-6.26 0-11.55-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span>Continue with Google</span></button>
-      <button class="auth-switch" id="auth-switch" type="button">New to Orion? Create an account</button><button class="auth-reset" id="auth-reset" type="button">Forgot password?</button>
-    </section>
-  </div>
 </body>
 </html>
