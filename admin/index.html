@@ -18,19 +18,19 @@
 <body class="admin-page">
   <header class="header admin-header">
     <a class="brand" href="../"><img src="../assets/orion-symbol.png" alt=""><span>ORION<span class="red">.</span></span></a>
-    <div class="admin-header-right"><span class="admin-label">CONTROL ROOM / PRIVATE</span><button class="admin-secondary" id="logout" hidden>Sign out</button></div>
+    <div class="admin-header-right"><span class="admin-label">CONTROL ROOM / PRIVATE</span><button class="admin-secondary" id="logout" hidden>Disconnect</button></div>
   </header>
   <main class="admin-main">
     <div class="admin-heading"><div><p class="eyebrow">ORION OPTIMIZED / ADMINISTRATION</p><h1>CONTROL<br><span>ROOM.</span></h1><p class="admin-subtitle">Manage the official Windows installer and published releases.</p></div><a class="button button-quiet" href="../">← Public website</a></div>
     <section class="admin-login-card" id="login-card">
       <p class="eyebrow">RESTRICTED ACCESS</p><h2>GITHUB<br><span>AUTHENTICATION.</span></h2>
-      <p class="admin-login-copy">Sign in with the GitHub account authorized to manage this repository. No Orion customer accounts or database are used.</p>
-      <button class="button button-red" id="github-login">Continue with GitHub <span>↗</span></button>
+      <p class="admin-login-copy">Authorize this control room to publish releases to the Orion GitHub repository. This grants repository access only; it does not create or use a GitHub-powered Orion admin account.</p>
+      <button class="button button-red" id="github-login">Authorize GitHub access <span>↗</span></button>
       <div class="device-box" id="device-box" hidden><p>Enter this one-time code on GitHub:</p><strong id="device-code">----</strong><a id="device-link" href="https://github.com/login/device" target="_blank" rel="noopener noreferrer">Open GitHub device login ↗</a><small id="device-status">Waiting for authorization…</small></div>
       <p class="admin-message" id="login-message" role="status" aria-live="polite"></p>
     </section>
     <section id="admin-app" hidden>
-      <div class="admin-welcome"><div><p class="eyebrow">AUTHENTICATED SESSION</p><h2 id="github-user">ADMIN.</h2></div><span class="admin-badge">GITHUB CONNECTED</span></div>
+      <div class="admin-welcome"><div><p class="eyebrow">AUTHORIZED SESSION</p><h2 id="github-user">ADMIN.</h2></div><span class="admin-badge">REPOSITORY ACCESS GRANTED</span></div>
       <div class="admin-stats">
         <article class="admin-stat"><span>PUBLISHED RELEASES</span><strong id="release-count">—</strong><small>Official GitHub releases</small></article>
         <article class="admin-stat"><span>LATEST VERSION</span><strong id="latest-version">—</strong><small>Current public installer</small></article>
