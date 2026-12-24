@@ -52,7 +52,24 @@
       });
       const data = await response.json();
       if (!response.ok || !data.device_code) throw new Error(data.error_description || data.error || "Could not start GitHub authorization.");
-      $("device-code").textContent = data.user_code;
+      const code = String(data.user_code || "").toUpperCase();
+      const codeBox = $("device-code");
+      codeBox.replaceChildren();
+      for (const character of code) {
+        const part = document.createElement("span");
+        part.className = character === "-" ? "device-code-separator" : "device-code-character";
+        part.textContent = character;
+        codeBox.append(part);
+      }
+      $("copy-device-code").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(code);
+          $("copy-device-code").textContent = "Copied";
+          window.setTimeout(() => { $("copy-device-code").textContent = "Copy code"; }, 1600);
+        } catch {
+          say("login-message", "Clipboard access was blocked. Select the code and copy it manually.", "error");
+        }
+      };
       $("device-box").hidden = false;
       window.open(data.verification_uri || "https://github.com/login/device", "_blank", "noopener");
       say("device-status", "Waiting for approval on GitHub…");
