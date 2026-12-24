@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const cfg=window.ORION_ADMIN_CONFIG||{},$=id=>document.getElementById(id);
-const client=window.supabase?.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let client=null;try{if(window.supabase?.createClient&&cfg.supabaseUrl&&cfg.supabaseKey)client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}catch(error){console.error("Orion admin auth initialization failed:",error);}
 let session=null,latestReleases=[];
 const api="https://api.github.com",repoPath="/repos/"+encodeURIComponent(cfg.owner)+"/"+encodeURIComponent(cfg.repo);
 function message(id,text,type=""){const el=$(id);if(el){el.textContent=text;el.className="admin-message"+(type?" "+type:"");}}
@@ -21,5 +21,5 @@ $("installer-input").addEventListener("change",event=>chooseFile(event.target.fi
 $("refresh-releases").addEventListener("click",()=>loadReleases());
 $("logout").addEventListener("click",async()=>{await client?.auth.signOut();session=null;showApp(false);$("admin-login-form").reset();});
 const drop=$("file-drop");["dragenter","dragover"].forEach(name=>drop.addEventListener(name,event=>{event.preventDefault();drop.classList.add("dragover");}));["dragleave","drop"].forEach(name=>drop.addEventListener(name,event=>{event.preventDefault();drop.classList.remove("dragover");}));drop.addEventListener("drop",event=>{const file=event.dataTransfer.files[0];if(!file)return;const transfer=new DataTransfer();transfer.items.add(file);$("installer-input").files=transfer.files;chooseFile(file);});
-if(client){client.auth.getSession().then(async({data})=>{const current=data.session;if(current?.user?.email?.toLowerCase()===cfg.adminEmail.toLowerCase()){session=current;await enterDashboard(current.user);}else showApp(false);});client.auth.onAuthStateChange((_event,next)=>{session=next;if(!next)showApp(false);});}
+if(!client){message("login-message","Supabase could not initialize. Check the project URL, publishable key, and Supabase library load, then refresh this page.","error");}else{client.auth.getSession().then(async({data,error})=>{if(error)throw error;const current=data.session;if(current?.user?.email?.toLowerCase()===String(cfg.adminEmail||"").toLowerCase()){session=current;await enterDashboard(current.user);}else{session=null;showApp(false);}}).catch(error=>{console.error("Orion admin session restore failed:",error);message("login-message","Could not restore your admin session. Refresh the page and sign in again.","error");showApp(false);});client.auth.onAuthStateChange((_event,next)=>{session=next;if(!next)showApp(false);else if(next.user?.email?.toLowerCase()!==String(cfg.adminEmail||"").toLowerCase()){session=null;showApp(false);client.auth.signOut().catch(()=>{});}});}
 })();
