@@ -79,7 +79,7 @@ impl OrionApp {
     fn refresh(&mut self) {
         self.system.refresh_cpu_usage();
         self.system.refresh_memory();
-        self.disks.refresh();
+        self.disks.refresh(true);
     }
 
     fn apply(&mut self, preset: Preset) {
@@ -226,7 +226,7 @@ impl OrionApp {
         ui.add_space(10.0);
         ui.label(egui::RichText::new("Recommended first: create a Windows restore point. System Protection must already be enabled.").size(11.0).color(egui::Color32::GRAY));
         if Self::button(ui,"Create restore point (UAC prompt)") {
-            self.elevated_action("Checkpoint-Computer -Description 'ORION restore point' -RestorePointType 'MODIFY_SETTINGS'","Restore point request completed. Windows may enforce a creation interval.");
+            self.elevated_action("try { Checkpoint-Computer -Description 'ORION restore point' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop; exit 0 } catch { Write-Error $_; exit 1 }","Restore point creation completed. Windows may enforce a creation interval.");
         }
         if Self::button(ui,"Apply selected profile (UAC prompt)") { self.apply(self.preset); }
         if Self::button(ui,"Open dashboard") { self.page=Page::Dashboard; }
