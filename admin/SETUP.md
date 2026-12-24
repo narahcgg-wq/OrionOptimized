@@ -28,7 +28,7 @@ The function creates a draft release, uploads the installer, and publishes the r
 
 ## Notes
 
-- The UI and function enforce a 95 MB file limit. Supabase platform request limits may be lower depending on the plan/runtime.
+- There is no application-defined 95 MB upload cap. The publisher buffers the selected installer so GitHub receives a request with a known `Content-Length`; uploads are therefore bounded by Supabase Edge Function memory (256 MB) and request-duration limits. Very large installers may require a dedicated streaming upload service rather than this Edge Function.
 - GitHub Releases are attached to the main Orion repository; installer binaries are not committed into the source tree.
 - The public website only displays a download button when a published release contains an `.exe` asset.
 - Never commit personal access tokens or passwords.

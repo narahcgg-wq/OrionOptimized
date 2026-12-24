@@ -20,7 +20,7 @@ const form=event.currentTarget;
 if(!form.reportValidity())return;
 const file=$("installer-input").files[0];
 if(!file||!file.name.toLowerCase().endsWith(".exe"))return message("upload-message","Select a valid Windows .exe installer.","error");
-if(file.size>95*1024*1024)return message("upload-message","This upload is larger than the 95 MB safe limit. Use a GitHub Release upload workflow for larger installers.","error");
+
 if(!session?.access_token)return message("upload-message","Your admin session expired. Sign in again.","error");
 const button=$("publish-release"),originalLabel="Publish release ↗";
 button.disabled=true;
