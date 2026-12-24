@@ -29,6 +29,7 @@
     if (!token) return setSignedIn(false);
     try {
       user = await request("/user");
+      if (String(user.login).toLowerCase() !== String(cfg.allowedUser).toLowerCase()) throw new Error("This GitHub account is not authorized for Orion administration.");
       $("github-user").textContent = (user.name || user.login).toUpperCase() + ".";
       setSignedIn(true);
       await loadReleases();
