@@ -11,7 +11,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css?v=15">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" defer></script>
   <script src="./script.js?v=14" defer></script>
 </head>
 <body>
@@ -159,17 +158,8 @@
         <div class="download-main">
           <img src="./assets/orion-icon.png" alt="ORION OPTIMIZED application icon">
           <div><p class="eyebrow">THE NEXT STEP</p><h2>YOUR PC.<br><span>YOUR ORION.</span></h2>
-            <p id="release-description">Orion Optimized is currently in development. Join the launch list and we'll let you know when the first release is ready.</p>
-            <form class="launch-form" id="launch-waitlist" novalidate>
-              <label for="launch-email">GET LAUNCH UPDATES</label>
-              <div class="launch-form-row">
-                <input id="launch-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="Your email address" required>
-                <button class="button button-red" id="launch-submit" type="submit">Notify me <span>↗</span></button>
-              </div>
-              <label class="waitlist-trap" aria-hidden="true">Leave this field empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-              <p class="launch-status" id="launch-status" role="status" aria-live="polite"></p>
-              <small class="download-note">ONE EMAIL WHEN ORION LAUNCHES. NO SPAM.</small>
-            </form>
+            <p id="release-description">Orion Optimized is currently in development. The installer will appear here when the first release is published.</p>
+            <p class="download-note" id="release-note">OFFICIAL WINDOWS INSTALLER · RELEASES PUBLISHED THROUGH ORION.</p>
             <a class="button button-red release-download" id="release-download" href="#" target="_blank" rel="noopener noreferrer" hidden>Download latest release <span>↗</span></a>
           </div>
         </div>
@@ -184,7 +174,7 @@
       </div>
       <div class="faq-list reveal">
         <details><summary>What is Orion Optimized?<span>+</span></summary><p>Orion Optimized is a Windows optimization project focused on bringing useful system management and cleanup controls into one streamlined experience.</p></details>
-        <details><summary>Is Orion available to download?<span>+</span></summary><p>Not yet. The product is in development. A download will be provided once a release is ready.</p></details>
+        <details><summary>Is Orion available to download?<span>+</span></summary><p>The product is in development. The official installer will be published here when a release is ready.</p></details>
         <details><summary>Does this preview optimize my PC?<span>+</span></summary><p>No. The interface shown here is a visual concept. It does not connect to, scan, or modify your computer.</p></details>
         <details><summary>Which Windows versions will be supported?<span>+</span></summary><p>Supported Windows versions and system requirements have not been announced yet.</p></details>
         <details><summary>Will Orion be free?<span>+</span></summary><p>Pricing and licensing details have not been announced yet.</p></details>
