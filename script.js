@@ -141,106 +141,30 @@
     // or pointer-following highlight. Active state is handled by section observation.
   }
 
-  function initializeSupabaseIntegration() {
-    const form = byId("launch-waitlist");
-    const status = byId("launch-status");
-    const submit = byId("launch-submit");
-    const emailInput = byId("launch-email");
-    if (!form || !status || !submit || !emailInput) return;
-
-    const setStatus = (message, kind = "") => {
-      status.textContent = message;
-      status.classList.toggle("is-success", kind === "success");
-      status.classList.toggle("is-error", kind === "error");
-    };
-
-    const sdk = window.supabase;
-    if (!sdk || typeof sdk.createClient !== "function") {
-      setStatus("Launch notifications are temporarily unavailable. Please try again later.", "error");
-      return;
+  async function initializeReleaseFeed() {
+    const state = byId("release-state");
+    const description = byId("release-description");
+    const version = byId("release-version");
+    const download = byId("release-download");
+    if (!state || !description || !version || !download) return;
+    try {
+      const response = await fetch("https://api.github.com/repos/narahcgg-wq/OrionOptimized/releases/latest", {
+        headers: { Accept: "application/vnd.github+json" },
+        cache: "no-store"
+      });
+      if (response.status === 404) return;
+      if (!response.ok) throw new Error("Release feed unavailable");
+      const release = await response.json();
+      const installer = (release.assets || []).find((asset) => asset.name.toLowerCase().endsWith(".exe"));
+      if (!installer) return;
+      state.innerHTML = "<i></i> RELEASE AVAILABLE";
+      version.textContent = "LATEST VERSION — " + String(release.tag_name || release.name || "AVAILABLE").slice(0, 60);
+      description.textContent = release.body || release.name || "The latest Orion Windows installer is ready.";
+      download.href = installer.browser_download_url;
+      download.hidden = false;
+    } catch (_error) {
+      // Keep the in-development state visible if GitHub cannot be reached.
     }
-
-    const client = sdk.createClient(
-      "https://hbxlminrepyoulatkdyy.supabase.co",
-      "sb_publishable_DhRtkgIJkf_IFXF1UAtrgA_QvW_8MKn"
-    );
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const trap = form.querySelector('input[name="website"]');
-      if (trap && trap.value.trim()) return;
-
-      const email = emailInput.value.trim().toLowerCase();
-      if (!emailInput.checkValidity() || !email) {
-        emailInput.reportValidity();
-        return;
-      }
-
-      submit.disabled = true;
-      submit.textContent = "Joining...";
-      setStatus("Adding you to the launch list…");
-
-      try {
-        const { error } = await client
-          .from("waitlist_subscribers")
-          .insert({ email, source: "website" });
-
-        if (error && error.code === "23505") {
-          setStatus("You're already on the launch list. We'll be in touch.", "success");
-          form.reset();
-          return;
-        }
-        if (error) throw error;
-
-        form.reset();
-        setStatus("You're on the list. We'll email you when Orion is ready.", "success");
-      } catch (_error) {
-        setStatus("Couldn't save that just now. Please try again in a moment.", "error");
-      } finally {
-        submit.disabled = false;
-        submit.innerHTML = 'Notify me <span>↗</span>';
-      }
-    });
-
-    const loadLatestRelease = async () => {
-      try {
-        const { data, error } = await client
-          .from("app_releases")
-          .select("version,title,release_notes,download_url,published_at")
-          .eq("is_published", true)
-          .order("published_at", { ascending: false, nullsFirst: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (error || !data) return;
-
-        const version = byId("release-version");
-        const description = byId("release-description");
-        const download = byId("release-download");
-        const releaseState = byId("release-state");
-        if (releaseState) releaseState.innerHTML = "<i></i> RELEASE AVAILABLE";
-        if (version) version.textContent = "LATEST VERSION — " + data.version;
-        if (description) {
-          description.textContent = data.title || "The latest Orion release is ready.";
-          if (data.release_notes) description.textContent += " " + data.release_notes;
-        }
-        if (download && typeof data.download_url === "string") {
-          try {
-            const url = new URL(data.download_url);
-            if (url.protocol === "https:") {
-              download.href = url.href;
-              download.hidden = false;
-            }
-          } catch (_error) {
-            // Ignore invalid release links; never render an untrusted URL.
-          }
-        }
-      } catch (_error) {
-        // Keep the development fallback copy visible if the release lookup fails.
-      }
-    };
-
-    loadLatestRelease();
   }
 
   function initializeFaq() {
@@ -276,7 +200,7 @@
     initializeObservers();
     initializeSpotlightsAndTilt();
     initializeFaq();
-    initializeSupabaseIntegration();
+    initializeReleaseFeed();
     document.querySelectorAll("[data-view]").forEach((button) => {
       button.addEventListener("click", () => setDemoView(button.dataset.view));
     });
