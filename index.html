@@ -11,7 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css?v=15">
-  <script src="./script.js?v=14" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" defer></script>
+  <script src="./auth.js?v=5" defer></script>
+  <script src="./script.js?v=15" defer></script>
 </head>
 <body>
   <svg class="glass-defs" aria-hidden="true" focusable="false" width="0" height="0">
@@ -42,6 +44,17 @@
       <a class="nav-link" href="#faq">FAQ</a>
     </nav>
     <a class="nav-cta" href="#download">Download <span>↗</span></a>
+    <div class="account-menu" id="account-menu">
+      <button class="account-trigger" id="account-trigger" type="button" aria-expanded="false" aria-controls="account-dropdown">Account <span aria-hidden="true">⌄</span></button>
+      <div class="account-dropdown" id="account-dropdown" hidden>
+        <p class="account-identity" id="account-identity">Not signed in</p>
+        <button type="button" class="account-action" id="account-signin">Sign in</button>
+        <button type="button" class="account-action" id="account-signup">Create account</button>
+        <a class="account-action" id="account-admin" href="./admin.html" hidden>Admin panel ↗</a>
+        <button type="button" class="account-action" id="account-feedback" hidden>Send feedback</button>
+        <button type="button" class="account-action" id="account-signout" hidden>Sign out</button>
+      </div>
+    </div>
   </header>
 
   <main id="main-content">
@@ -194,5 +207,40 @@
     <p>Designed for control. Built with purpose.</p>
     <div><span>© <span id="year"></span> ORION OPTIMIZED</span><a href="#home">BACK TO TOP ↑</a></div>
   </footer>
+<div class="auth-overlay" id="auth-overlay" hidden>
+    <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <button class="auth-close" id="auth-close" type="button" aria-label="Close">×</button>
+      <p class="eyebrow">ORION ACCOUNT</p>
+      <h2 id="auth-title">WELCOME<br><span>BACK.</span></h2>
+      <p class="auth-intro" id="auth-intro">Sign in to your Orion account.</p>
+      <form id="auth-form" novalidate>
+        <label for="auth-name" id="auth-name-label" hidden>Display name</label>
+        <input id="auth-name" name="name" type="text" maxlength="60" autocomplete="name" placeholder="Your name" hidden>
+        <label for="auth-email">Email address</label>
+        <input id="auth-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+        <label for="auth-password">Password</label>
+        <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" placeholder="At least 12 characters" required>
+        <button class="button button-red auth-submit" id="auth-submit" type="submit">Sign in <span>↗</span></button>
+        <p class="auth-status" id="auth-status" role="status" aria-live="polite"></p>
+      </form>
+            <button class="google-auth-button" id="auth-google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.45 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.93c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.42 37.97 46.98 31.9 46.98 24.55Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.54 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.88 2.3-8.18 2.3-6.26 0-11.55-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span>Continue with Google</span></button>
+      <button class="auth-switch" id="auth-switch" type="button">New to Orion? Create an account</button>
+      <button class="auth-reset" id="auth-reset" type="button">Forgot password?</button>
+    </section>
+  </div>
+  <div class="auth-overlay" id="feedback-overlay" hidden>
+    <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+      <button class="auth-close" id="feedback-close" type="button" aria-label="Close">×</button>
+      <p class="eyebrow">ORION COMMUNITY</p><h2 id="feedback-title">SEND<br><span>FEEDBACK.</span></h2>
+      <p class="auth-intro">Share a bug, feature request, or general note with the Orion team.</p>
+      <form id="feedback-form" novalidate>
+        <label for="feedback-category">Category</label><select id="feedback-category" name="category" required><option value="bug">Bug report</option><option value="feature_request">Feature request</option><option value="general">General</option></select>
+        <label for="feedback-subject">Subject</label><input id="feedback-subject" name="subject" maxlength="120" minlength="3" required placeholder="A short summary">
+        <label for="feedback-message">Message</label><textarea id="feedback-message" name="message" minlength="10" maxlength="5000" rows="5" required placeholder="Tell us a little more…"></textarea>
+        <button class="button button-red auth-submit" id="feedback-submit" type="submit">Send feedback <span>↗</span></button><p class="auth-status" id="feedback-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </div>
+
 </body>
 </html>
