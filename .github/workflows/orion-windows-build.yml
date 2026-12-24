@@ -1,0 +1,59 @@
+name: ORION Windows build
+
+on:
+  pull_request:
+    paths:
+      - "EXE/versions/**"
+      - ".github/workflows/orion-windows-build.yml"
+  push:
+    branches: [main]
+    paths:
+      - "EXE/versions/**"
+      - ".github/workflows/orion-windows-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: EXE/versions
+      - name: Format Rust sources
+        working-directory: EXE/versions
+        run: cargo fmt --all
+      - name: Compile check
+        working-directory: EXE/versions
+        run: cargo check
+      - name: Clippy
+        working-directory: EXE/versions
+        run: cargo clippy
+      - name: Build Windows executable
+        working-directory: EXE/versions
+        run: cargo build --release
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build installer
+        working-directory: EXE/versions
+        shell: pwsh
+        run: |
+          & "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe" installer/ORION.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload EXE and installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: ORION-Windows-x64-v0.1.0
+          path: |
+            EXE/versions/target/release/orion_desktop.exe
+            EXE/versions/ORION-Setup-0.1.0-x64.exe
+          if-no-files-found: error
+          retention-days: 30
