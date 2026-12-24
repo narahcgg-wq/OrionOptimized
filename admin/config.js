@@ -1,10 +1,10 @@
-/* Create a GitHub OAuth App and enable Device Flow. Paste its Client ID below.
-   Homepage URL: https://narahcgg-wq.github.io/OrionOptimized/
-   Authorization callback URL is not used by the Device Flow.
-   Grant only the public_repo scope. Never put a client secret or personal access token here. */
+/* Public Supabase project URL + publishable key. Admin access is restricted in admin.js. */
 window.ORION_ADMIN_CONFIG = {
-  clientId: "REPLACE_WITH_GITHUB_OAUTH_APP_CLIENT_ID",
+  supabaseUrl: "https://hbxlminrepyoulatkdyy.supabase.co",
+  supabaseKey: "sb_publishable_DhRtkgIJkf_IFXF1UAtrg_A_QvW_8MKn",
+  adminEmail: "narahc.gg@gmail.com",
   owner: "narahcgg-wq",
   repo: "OrionOptimized",
-  allowedUser: "narahcgg-wq"
+  allowedUser: "narahcgg-wq",
+  githubClientId: "REPLACE_WITH_GITHUB_OAUTH_APP_CLIENT_ID"
 };

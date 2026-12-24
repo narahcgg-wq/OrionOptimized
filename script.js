@@ -157,10 +157,11 @@
       const release = await response.json();
       const installer = (release.assets || []).find((asset) => asset.name.toLowerCase().endsWith(".exe"));
       if (!installer) return;
-      state.innerHTML = "<i></i> RELEASE AVAILABLE";
+      state.innerHTML = "<i></i> UPDATED DOWNLOAD";
       version.textContent = "LATEST VERSION — " + String(release.tag_name || release.name || "AVAILABLE").slice(0, 60);
-      description.textContent = release.body || release.name || "The latest Orion Windows installer is ready.";
+      description.textContent = release.body || release.name || "The latest Orion Windows installer is ready to download.";
       download.href = installer.browser_download_url;
+      download.textContent = "Download updated installer ↗";
       download.hidden = false;
     } catch (_error) {
       // Keep the in-development state visible if GitHub cannot be reached.
