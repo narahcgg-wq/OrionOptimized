@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="robots" content="noindex,nofollow">
+  <title>ORION / CONTROL ROOM</title>
+  <link rel="icon" type="image/png" href="../assets/orion-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css?v=16">
+  <link rel="stylesheet" href="./admin.css?v=1">
+  <script src="./config.js" defer></script>
+  <script src="./admin.js" defer></script>
+</head>
+<body class="admin-page">
+  <header class="header admin-header">
+    <a class="brand" href="../"><img src="../assets/orion-symbol.png" alt=""><span>ORION<span class="red">.</span></span></a>
+    <div class="admin-header-right"><span class="admin-label">CONTROL ROOM / PRIVATE</span><button class="admin-secondary" id="logout" hidden>Sign out</button></div>
+  </header>
+  <main class="admin-main">
+    <div class="admin-heading"><div><p class="eyebrow">ORION OPTIMIZED / ADMINISTRATION</p><h1>CONTROL<br><span>ROOM.</span></h1><p class="admin-subtitle">Manage the official Windows installer and published releases.</p></div><a class="button button-quiet" href="../">← Public website</a></div>
+    <section class="admin-login-card" id="login-card">
+      <p class="eyebrow">RESTRICTED ACCESS</p><h2>GITHUB<br><span>AUTHENTICATION.</span></h2>
+      <p class="admin-login-copy">Sign in with the GitHub account authorized to manage this repository. No Orion customer accounts or database are used.</p>
+      <button class="button button-red" id="github-login">Continue with GitHub <span>↗</span></button>
+      <div class="device-box" id="device-box" hidden><p>Enter this one-time code on GitHub:</p><strong id="device-code">----</strong><a id="device-link" href="https://github.com/login/device" target="_blank" rel="noopener noreferrer">Open GitHub device login ↗</a><small id="device-status">Waiting for authorization…</small></div>
+      <p class="admin-message" id="login-message" role="status" aria-live="polite"></p>
+    </section>
+    <section id="admin-app" hidden>
+      <div class="admin-welcome"><div><p class="eyebrow">AUTHENTICATED SESSION</p><h2 id="github-user">ADMIN.</h2></div><span class="admin-badge">GITHUB CONNECTED</span></div>
+      <div class="admin-stats">
+        <article class="admin-stat"><span>PUBLISHED RELEASES</span><strong id="release-count">—</strong><small>Official GitHub releases</small></article>
+        <article class="admin-stat"><span>LATEST VERSION</span><strong id="latest-version">—</strong><small>Current public installer</small></article>
+      </div>
+      <section class="admin-panel active">
+        <div class="admin-panel-head"><div><p class="eyebrow">DISTRIBUTION</p><h2>INSTALLER MANAGER.</h2></div><button class="admin-secondary" id="refresh-releases">Refresh ↻</button></div>
+        <form class="admin-card release-form" id="release-form">
+          <h3>Publish a Windows release</h3>
+          <div class="admin-form-grid">
+            <label>Version / tag<input name="tag" required maxlength="40" placeholder="v1.0.0" pattern="[A-Za-z0-9._-]+"></label>
+            <label>Release title<input name="title" required maxlength="120" placeholder="Orion Optimized 1.0"></label>
+            <label class="wide">Release notes<textarea name="body" rows="5" maxlength="10000" placeholder="What's new in this release?"></textarea></label>
+            <label class="wide">Windows installer (.exe)<input name="installer" type="file" accept=".exe,application/vnd.microsoft.portable-executable" required></label>
+          </div>
+          <p class="admin-note">Publishing creates a GitHub Release and uploads the selected EXE as its installer asset. The public website automatically displays the latest published EXE.</p>
+          <button class="button button-red" id="publish-release" type="submit">Upload & publish release <span>↗</span></button>
+          <p class="admin-message" id="upload-message" role="status" aria-live="polite"></p>
+          <div class="upload-track" id="upload-track" hidden><i id="upload-progress"></i></div>
+        </form>
+        <div class="admin-panel-head release-list-head"><div><p class="eyebrow">VERSION CONTROL</p><h2>RELEASE HISTORY.</h2></div></div>
+        <div class="admin-list" id="release-list"><p class="admin-note">Loading releases…</p></div>
+      </section>
+    </section>
+  </main>
+  <footer class="admin-footer"><span>ORION OPTIMIZED / PRIVATE ADMIN AREA</span><a href="../">RETURN TO WEBSITE ↑</a></footer>
+</body>
+</html>
