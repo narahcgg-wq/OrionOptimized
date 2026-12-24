@@ -5,5 +5,6 @@
 window.ORION_ADMIN_CONFIG = {
   clientId: "REPLACE_WITH_GITHUB_OAUTH_APP_CLIENT_ID",
   owner: "narahcgg-wq",
-  repo: "OrionOptimized"
+  repo: "OrionOptimized",
+  allowedUser: "narahcgg-wq"
 };
