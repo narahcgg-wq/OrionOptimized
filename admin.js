@@ -7,7 +7,9 @@
   const loginButton = $("admin-login-submit");
   const signoutButton = $("admin-signout");
   const app = $("admin-app");
-  const client = () => window.orionSupabase;
+  const sdk = window.supabase;
+  const supabaseClient = sdk?.createClient("https://hbxlminrepyoulatkdyy.supabase.co", "sb_publishable_DhRtkgIJkf_IFXF1UAtrgA_QvW_8MKn", { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } });
+  const client = () => supabaseClient;
   const escapeText = (value) => String(value ?? "");
   const dateText = (value) => value ? new Date(value).toLocaleString() : "—";
   let waitlistCache = [];
@@ -235,12 +237,12 @@
   });
 
   const authReady = () => {
-    if (window.orionSupabase) verifyAdmin();
+    if (supabaseClient) verifyAdmin();
     else window.setTimeout(authReady, 50);
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", authReady, { once: true });
   else authReady();
-  window.orionSupabase?.auth.onAuthStateChange((_event, session) => {
+  supabaseClient?.auth.onAuthStateChange((_event, session) => {
     if (!session) {
       app.hidden = true;
       gate.hidden = false;
