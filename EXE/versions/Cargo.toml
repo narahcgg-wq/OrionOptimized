@@ -1,0 +1,17 @@
+[package]
+name = "orion_desktop"
+version = "0.1.0"
+edition = "2021"
+description = "ORION safe Windows optimization control center"
+license = "MIT"
+
+[dependencies]
+eframe = "0.31"
+sysinfo = "0.34"
+base64 = "0.22"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
