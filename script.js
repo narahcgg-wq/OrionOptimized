@@ -146,25 +146,49 @@
     const description = byId("release-description");
     const version = byId("release-version");
     const download = byId("release-download");
+    const note = byId("release-note");
     if (!state || !description || !version || !download) return;
+
+    state.textContent = "CHECKING RELEASES";
     try {
-      const response = await fetch("https://api.github.com/repos/narahcgg-wq/OrionOptimized/releases/latest", {
+      const response = await fetch("https://api.github.com/repos/narahcgg-wq/OrionOptimized/releases/latest?refresh=" + Date.now(), {
         headers: { Accept: "application/vnd.github+json" },
         cache: "no-store"
       });
-      if (response.status === 404) return;
-      if (!response.ok) throw new Error("Release feed unavailable");
+
+      if (response.status === 404) {
+        state.textContent = "EARLY ACCESS";
+        description.textContent = "No public installer has been published yet. Check back when the first official Orion release is ready.";
+        version.textContent = "VERSION — NOT ANNOUNCED";
+        download.hidden = true;
+        return;
+      }
+      if (!response.ok) throw new Error("GitHub returned " + response.status + ".");
       const release = await response.json();
-      const installer = (release.assets || []).find((asset) => asset.name.toLowerCase().endsWith(".exe"));
-      if (!installer) return;
-      state.innerHTML = "<i></i> UPDATED DOWNLOAD";
+      const assets = Array.isArray(release.assets) ? release.assets : [];
+      const installer = assets.find(asset => typeof asset.name === "string" && asset.name.toLowerCase().endsWith(".exe"));
+
+      if (!installer) {
+        state.textContent = "RELEASE FOUND · INSTALLER PENDING";
+        description.textContent = "The latest release (" + (release.tag_name || release.name || "untagged") + ") is published, but it does not contain a Windows .exe installer yet.";
+        version.textContent = "LATEST VERSION — " + String(release.tag_name || release.name || "AVAILABLE").slice(0, 60);
+        download.hidden = true;
+        if (note) note.textContent = "OFFICIAL WINDOWS INSTALLER · NOT ATTACHED TO THIS RELEASE";
+        return;
+      }
+
+      state.textContent = "UPDATED DOWNLOAD";
       version.textContent = "LATEST VERSION — " + String(release.tag_name || release.name || "AVAILABLE").slice(0, 60);
       description.textContent = release.body || release.name || "The latest Orion Windows installer is ready to download.";
+      if (note) note.textContent = "PUBLISHED " + new Date(release.published_at || release.created_at).toLocaleDateString() + " · " + installer.name;
       download.href = installer.browser_download_url;
-      download.textContent = "Download updated installer ↗";
+      download.textContent = "Download " + (release.tag_name || "latest") + " ↗";
       download.hidden = false;
-    } catch (_error) {
-      // Keep the in-development state visible if GitHub cannot be reached.
+    } catch (error) {
+      state.textContent = "DOWNLOAD STATUS UNAVAILABLE";
+      description.textContent = "We couldn't verify the latest installer right now. Please refresh this page or try again shortly.";
+      if (note) note.textContent = error.message;
+      download.hidden = true;
     }
   }
 
