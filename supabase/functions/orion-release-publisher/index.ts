@@ -4,7 +4,6 @@ const OWNER = "narahcgg-wq";
 const REPO = "OrionOptimized";
 const ADMIN_EMAIL = "narahc.gg@gmail.com";
 const GITHUB_API = "https://api.github.com";
-const MAX_FILE_BYTES = 95 * 1024 * 1024;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://narahcgg-wq.github.io",
@@ -72,7 +71,7 @@ Deno.serve(async (req: Request) => {
     if (!title || title.length > 120) return json({ error: "A release title of up to 120 characters is required." }, 400);
     if (!(file instanceof File)) return json({ error: "Choose a Windows .exe installer." }, 400);
     if (!file.name.toLowerCase().endsWith(".exe")) return json({ error: "Only .exe installer files are accepted." }, 400);
-    if (file.size < 1 || file.size > MAX_FILE_BYTES) return json({ error: "Installer must be between 1 byte and 95 MB." }, 413);
+    if (file.size < 1) return json({ error: "The selected installer is empty." }, 400);
 
     const draft = await github(`/repos/${OWNER}/${REPO}/releases`, githubToken, {
       method: "POST",
@@ -93,6 +92,11 @@ Deno.serve(async (req: Request) => {
     const assetUrl = new URL(uploadUrl);
     assetUrl.searchParams.set("name", file.name.replace(/[^A-Za-z0-9._-]/g, "_"));
 
+    // GitHub's release-asset endpoint requires a request with a known Content-Length.
+    // A bare File.stream() is sent as a streaming/chunked body by fetch in this runtime,
+    // which GitHub rejects with "bad content length". A byte buffer gives fetch a
+    // determinable body length so it can send the required Content-Length automatically.
+    const installerBytes = new Uint8Array(await file.arrayBuffer());
     const assetResponse = await fetch(assetUrl, {
       method: "POST",
       headers: {
@@ -101,10 +105,15 @@ Deno.serve(async (req: Request) => {
         "X-GitHub-Api-Version": "2022-11-28",
         "Content-Type": "application/octet-stream",
       },
-      body: file.stream(),
+      body: installerBytes,
     });
-    const asset = await assetResponse.json().catch(() => null);
-    if (!assetResponse.ok) throw new Error(asset?.message || `Installer upload failed (${assetResponse.status}).`);
+    const assetText = await assetResponse.text();
+    let asset: any = null;
+    try { asset = assetText ? JSON.parse(assetText) : null; } catch { /* preserve upstream text below */ }
+    if (!assetResponse.ok) {
+      const detail = asset?.message || assetText.slice(0, 500) || `HTTP ${assetResponse.status}`;
+      throw new Error(`GitHub rejected the installer upload (${assetResponse.status}): ${detail}`);
+    }
 
     const published = await github(`/repos/${OWNER}/${REPO}/releases/${releaseId}`, githubToken, {
       method: "PATCH",
