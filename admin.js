@@ -2,6 +2,10 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const gate = $("admin-gate");
+  const loginForm = $("admin-login-form");
+  const loginMessage = $("admin-login-message");
+  const loginButton = $("admin-login-submit");
+  const signoutButton = $("admin-signout");
   const app = $("admin-app");
   const client = () => window.orionSupabase;
   const escapeText = (value) => String(value ?? "");
@@ -25,29 +29,69 @@
   document.querySelectorAll(".admin-tab").forEach((tab) => tab.addEventListener("click", () => showPanel(tab.dataset.tab)));
   document.querySelectorAll("[data-jump]").forEach((button) => button.addEventListener("click", () => showPanel(button.dataset.jump)));
 
+  function setLoginMessage(text, type = "") {
+    loginMessage.textContent = text;
+    loginMessage.className = "admin-message" + (type ? " " + type : "");
+  }
   async function verifyAdmin() {
     const supabase = client();
     if (!supabase) {
-      gate.textContent = "Authentication service unavailable. Refresh the page and try again.";
-      gate.classList.add("error");
+      gate.hidden = false;
+      setLoginMessage("Authentication service unavailable. Refresh and try again.", "error");
       return;
     }
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
-      gate.textContent = "Sign in with an administrator account using the Account menu above.";
-      gate.classList.add("error");
+      gate.hidden = false;
+      app.hidden = true;
+      signoutButton.hidden = true;
       return;
     }
     const { data: { user }, error } = await supabase.auth.getUser();
     if (error || !user || user.app_metadata?.role !== "admin") {
-      gate.textContent = "Access denied. This account does not have administrator permissions.";
-      gate.classList.add("error");
+      gate.hidden = false;
+      app.hidden = true;
+      signoutButton.hidden = true;
+      await supabase.auth.signOut();
+      setLoginMessage("Access denied. This account is not an administrator.", "error");
       return;
     }
     gate.hidden = true;
     app.hidden = false;
+    signoutButton.hidden = false;
     await refreshAll();
   }
+
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!loginForm.reportValidity()) return;
+    loginButton.disabled = true;
+    setLoginMessage("Signing in…");
+    try {
+      const email = $("admin-email").value.trim().toLowerCase();
+      const password = $("admin-password").value;
+      const { data, error } = await client().auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      if (data.user?.app_metadata?.role !== "admin") {
+        await client().auth.signOut();
+        throw new Error("This account does not have administrator access.");
+      }
+      setLoginMessage("Access granted.", "success");
+      await verifyAdmin();
+    } catch (error) {
+      setLoginMessage(error.message || "Login failed. Check your credentials.", "error");
+    } finally {
+      loginButton.disabled = false;
+    }
+  });
+  signoutButton.addEventListener("click", async () => {
+    await client().auth.signOut();
+    app.hidden = true;
+    gate.hidden = false;
+    signoutButton.hidden = true;
+    loginForm.reset();
+    setLoginMessage("Signed out.");
+  });
 
   async function count(table) {
     const { count: total, error } = await client().from(table).select("*", { count: "exact", head: true });
@@ -56,19 +100,17 @@
   }
   async function refreshAll() {
     try {
-      const [waitlistCount, userCount, feedbackCount, releaseCount] = await Promise.all([
-        count("waitlist_subscribers"), count("profiles"), count("feedback"), count("app_releases")
+      const [waitlistCount, feedbackCount, releaseCount] = await Promise.all([
+        count("waitlist_subscribers"), count("feedback"), count("app_releases")
       ]);
       $("stat-waitlist").textContent = waitlistCount.toLocaleString();
-      $("stat-users").textContent = userCount.toLocaleString();
       $("stat-feedback").textContent = feedbackCount.toLocaleString();
       $("stat-releases").textContent = releaseCount.toLocaleString();
-      await Promise.all([loadWaitlist(), loadUsers(), loadFeedback(), loadReleases()]);
+      await Promise.all([loadWaitlist(), loadFeedback(), loadReleases()]);
       $("admin-last-updated").textContent = "Last updated " + new Date().toLocaleString();
     } catch (error) {
       gate.hidden = false;
-      gate.textContent = "Dashboard data could not be loaded: " + (error.message || "Unknown error");
-      gate.classList.add("error");
+      setLoginMessage("Dashboard data could not be loaded: " + (error.message || "Unknown error"), "error");
       app.hidden = true;
     }
   }
@@ -92,17 +134,6 @@
     if (!waitlistCache.length) return empty(box, "No launch registrations yet.");
     waitlistCache.forEach((item) => {
       const { row } = makeRow(item.email, "Joined " + dateText(item.created_at), "Source: " + item.source);
-      box.append(row);
-    });
-  }
-  async function loadUsers() {
-    const box = $("users-list");
-    const { data, error } = await client().from("profiles").select("id,display_name,created_at").order("created_at", { ascending: false }).limit(500);
-    if (error) throw error;
-    box.replaceChildren();
-    if (!data?.length) return empty(box, "No registered profiles yet.");
-    data.forEach((item) => {
-      const { row } = makeRow(item.display_name || "Orion member", "User ID: " + item.id, "Joined " + dateText(item.created_at));
       box.append(row);
     });
   }
@@ -210,7 +241,10 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", authReady, { once: true });
   else authReady();
   window.orionSupabase?.auth.onAuthStateChange((_event, session) => {
-    if (!session) { app.hidden = true; gate.hidden = false; gate.textContent = "Sign in with an administrator account using the Account menu above."; gate.classList.add("error"); }
-    else window.setTimeout(verifyAdmin, 0);
+    if (!session) {
+      app.hidden = true;
+      gate.hidden = false;
+      signoutButton.hidden = true;
+    } else window.setTimeout(verifyAdmin, 0);
   });
 })();
